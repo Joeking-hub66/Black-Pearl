@@ -1077,6 +1077,148 @@
       };
       setBox.appendChild(rstBtn);
     })();
-          
+           // 4. Tombol MAX Saldo Otomatis (Menyisakan Gas Fee) di Halaman Kirim
+    (function addMaxSendHelper() {
+      const amtInput = document.getElementById("sendAmount");
+      if (!amtInput || document.getElementById("btnMaxSendAmt")) return;
+      const maxBtn = document.createElement("button");
+      maxBtn.id = "btnMaxSendAmt";
+      maxBtn.type = "button";
+      maxBtn.innerText = "Gunakan Saldo Maksimal (MAX)";
+      maxBtn.style.cssText = "background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;padding:0 0 10px;cursor:pointer;text-align:right;width:100%;display:block;";
+      maxBtn.onclick = async () => {
+        const assetVal = document.getElementById("sendAssetSelect").value;
+        const net = NETWORKS[currentNetKey];
+        try {
+          if (net.type === "sol") {
+            const conn = new solanaWeb3.Connection(net.rpc);
+            const lamports = await conn.getBalance(activeSolKeypair.publicKey);
+            const maxSol = Math.max(0, (lamports / 1e9) - 0.00001);
+            amtInput.value = maxSol > 0 ? maxSol.toFixed(6) : "0";
+          } else if (assetVal === "NATIVE") {
+            const provider = new ethers.JsonRpcProvider(net.rpc);
+            const balWei = await provider.getBalance(activeWallet.address);
+            const balEth = parseFloat(ethers.formatEther(balWei));
+            const safeMax = Math.max(0, balEth - 0.0005);
+            amtInput.value = safeMax > 0 ? safeMax.toFixed(6) : "0";
+          } else {
+            const provider = new ethers.JsonRpcProvider(net.rpc);
+            const contract = new ethers.Contract(assetVal, ERC20_ABI, provider);
+            const dec = await contract.decimals();
+            const bal = await contract.balanceOf(activeWallet.address);
+            amtInput.value = parseFloat(ethers.formatUnits(bal, dec)).toFixed(4);
+          }
+        } catch (_) {
+          alert("Gagal membaca saldo maksimal, periksa koneksi jaringan.");
+        }
+      };
+      amtInput.insertAdjacentElement("afterend", maxBtn);
+    })();
+
+    // 5. Kirim Aset Multi-Chain Aman (EVM + Token ERC20/BEP20 + RWA + Solana)
+    window.sendAssetOnChain = async function() {
+      const assetVal = document.getElementById("sendAssetSelect").value;
+      const to = document.getElementById("sendTo").value.trim();
+      const amount = document.getElementById("sendAmount").value.trim();
+      const statusEl = document.getElementById("sendStatus");
+      const net = NETWORKS[currentNetKey];
+
+      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
+      statusEl.classList.remove("hidden");
+      statusEl.innerText = "Memvalidasi saldo & gas fee jaringan...";
+
+      try {
+        if (net.type === "sol") {
+          if (typeof solanaWeb3 === "undefined") throw new Error("Modul Solana belum siap.");
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const toPub = new solanaWeb3.PublicKey(to);
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: toPub,
+              lamports: Math.round(Number(amount) * 1e9)
+            })
+          );
+          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
+          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Solscan ↗</a>`;
+        } else {
+          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const signer = activeWallet.connect(provider);
+          let tx;
+
+          if (assetVal === "NATIVE") {
+            tx = await signer.sendTransaction({ to: to, value: ethers.parseEther(amount) });
+          } else {
+            const contract = new ethers.Contract(assetVal, ERC20_ABI, signer);
+            const dec = await contract.decimals();
+            const parsedAmt = ethers.parseUnits(amount, dec);
+            tx = await contract.transfer(to, parsedAmt);
+          }
+
+          statusEl.innerHTML = `Menunggu konfirmasi jaringan...<br>${tx.hash}`;
+          await tx.wait();
+          statusEl.innerHTML = `✅ Berhasil Terkirim! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
+        }
+        document.getElementById("sendAmount").value = "";
+        switchNetwork();
+      } catch (err) {
+        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+      }
+    };
+
+    // 6. Perbaiki Tombol "Beli / Fiat" & Tombol Refresh Saldo
+    const _origSwitchAssetCat = window.switchAssetCategory;
+    window.switchAssetCategory = function(cat) {
+      if (activeWallet) switchNav("wallet");
+      return _origSwitchAssetCat(cat);
+    };
+
+    (function addRefreshBtn() {
+      const pill = document.getElementById("walletAddressPill");
+      if (!pill || document.getElementById("btnRefreshBal")) return;
+      const refBtn = document.createElement("button");
+      refBtn.id = "btnRefreshBal";
+      refBtn.innerText = "↻";
+      refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:28px;height:28px;cursor:pointer;font-weight:800;";
+      refBtn.onclick = () => switchNetwork();
+      pill.insertAdjacentElement("afterend", refBtn);
+    })();
+
+    // 7. Pengaman Tombol Back Android (Kembali ke Beranda Dulu -> Tekan 2x untuk Keluar APK)
+    (function setupSmartBackExit() {
+      let lastBackPress = 0;
+      history.pushState({ bp: 1 }, "", window.location.href);
+      window.addEventListener("popstate", () => {
+        const sheet = document.getElementById("authSheet");
+        if (sheet && !sheet.classList.contains("hidden")) {
+          history.pushState({ bp: 1 }, "", window.location.href);
+          return closeAuthSheet();
+        }
+        const wView = document.getElementById("view-wallet");
+        if (wView && wView.classList.contains("hidden") && activeWallet) {
+          history.pushState({ bp: 1 }, "", window.location.href);
+          return switchNav("wallet");
+        }
+        const now = Date.now();
+        if (now - lastBackPress > 2200) {
+          lastBackPress = now;
+          history.pushState({ bp: 1 }, "", window.location.href);
+          let toast = document.getElementById("bpExitToast");
+          if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "bpExitToast";
+            toast.style.cssText = "position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#1A1D28;color:#F5B800;border:1px solid rgba(245,184,0,0.4);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:9999;";
+            toast.innerText = "Tekan kembali sekali lagi untuk keluar";
+            document.body.appendChild(toast);
+          }
+          toast.style.display = "block";
+          setTimeout(() => { if (toast) toast.style.display = "none"; }, 2000);
+        } else {
+          history.back();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
