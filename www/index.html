@@ -972,5 +972,84 @@
       }
     }
   </script>
+    <script>
+    // 1. Perbaikan fungsi kirim aset agar desimal token dihitung aman & akurat
+    window.sendAssetOnChain = async function() {
+      const assetVal = document.getElementById("sendAssetSelect").value;
+      const to = document.getElementById("sendTo").value.trim();
+      const amount = document.getElementById("sendAmount").value.trim();
+      const statusEl = document.getElementById("sendStatus");
+      const net = NETWORKS[currentNetKey];
+
+      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
+      statusEl.classList.remove("hidden");
+      statusEl.innerText = "Menyiarkan transaksi ke blockchain...";
+
+      try {
+        if (net.type === "sol") {
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const toPub = new solanaWeb3.PublicKey(to);
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: toPub,
+              lamports: Math.round(Number(amount) * 1e9)
+            })
+          );
+          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
+          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Lihat Solscan ↗</a>`;
+        } else {
+          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const signer = activeWallet.connect(provider);
+          let tx;
+
+          if (assetVal === "NATIVE") {
+            tx = await signer.sendTransaction({ to: to, value: ethers.parseEther(amount) });
+          } else {
+            const contract = new ethers.Contract(assetVal, ERC20_ABI, signer);
+            const dec = await contract.decimals();
+            const parsedAmt = ethers.parseUnits(amount, dec);
+            tx = await contract.transfer(to, parsedAmt);
+          }
+
+          statusEl.innerHTML = `Menunggu konfirmasi jaringan...<br>${tx.hash}`;
+          await tx.wait();
+          statusEl.innerHTML = `✅ Berhasil Terkirim! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
+        }
+        switchNetwork();
+      } catch (err) {
+        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+      }
+    };
+
+    // 2. Tambahkan tombol Refresh Saldo di sebelah pill alamat dompet
+    (function addRefreshButton() {
+      const pill = document.getElementById("walletAddressPill");
+      if (!pill || document.getElementById("btnRefreshBal")) return;
+      const refBtn = document.createElement("button");
+      refBtn.id = "btnRefreshBal";
+      refBtn.innerText = "↻";
+      refBtn.title = "Segarkan Saldo";
+      refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:800;";
+      refBtn.onclick = () => switchNetwork();
+      pill.insertAdjacentElement("afterend", refBtn);
+    })();
+
+    // 3. Pengaman tombol Back Android agar kembali ke Beranda Dompet dulu sebelum keluar
+    (function lockAndroidBack() {
+      history.pushState({ bp: 1 }, "", window.location.href);
+      window.addEventListener("popstate", () => {
+        history.pushState({ bp: 1 }, "", window.location.href);
+        const sheet = document.getElementById("authSheet");
+        if (sheet && !sheet.classList.contains("hidden")) return closeAuthSheet();
+        const wView = document.getElementById("view-wallet");
+        if (wView && wView.classList.contains("hidden") && activeWallet) {
+          switchNav("wallet");
+        }
+      });
+    })();
+  </script>
+  
 </body>
 </html>
