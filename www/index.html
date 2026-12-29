@@ -24,237 +24,123 @@
   </script>
   <style>
     :root {
-      --bg: #090A0F;
-      --surface: #12141C;
-      --surface-2: #1A1D28;
+      --bg: #08090D;
+      --surface: #11131A;
+      --surface-2: #191C26;
       --accent: #F5B800;
-      --accent-soft: rgba(245, 184, 0, 0.14);
       --green: #00C087;
       --red: #FF4D6A;
       --text: #FFFFFF;
       --muted: #8A93A6;
-      --line: rgba(255, 255, 255, 0.07);
+      --line: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 440px; min-height: 100vh; display: flex; flex-direction: column; position: relative; padding-bottom: 84px; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 12px; }
-
-    /* ONBOARDING ALA TRUST WALLET / OKX */
-    .onboard-wrap {
-      flex: 1; display: flex; flex-direction: column; justify-content: space-between;
-      padding: 36px 22px 28px; text-align: center;
-      background: radial-gradient(circle at 50% 18%, rgba(245, 184, 0, 0.15), transparent 55%);
-    }
-    .pearl-orb {
-      width: 92px; height: 92px; border-radius: 50%; margin: 24px auto 18px;
-      background: radial-gradient(circle at 32% 28%, #4B5563, #111827 55%, #030712 100%);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), 0 0 32px rgba(245, 184, 0, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.35);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .onboard-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 0 0 8px; }
-    .onboard-sub { font-size: 13.5px; color: var(--muted); line-height: 1.55; max-width: 310px; margin: 0 auto; }
-
-    /* TOMBOL & INPUT MODERN */
-    .btn {
-      width: 100%; border: none; border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 700;
-      cursor: pointer; transition: transform 0.12s ease, opacity 0.15s;
-    }
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #090A0F; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); }
-    .btn-green { background: var(--green); color: #090A0F; }
-
-    input, select, textarea {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
-      padding: 13px 14px; border-radius: 12px; font-size: 13.5px; outline: none;
-    }
+    .btn-primary { background: var(--accent); color: #08090D; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+    .btn-green { background: var(--green); color: #08090D; }
+    input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13.5px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-
-    /* BOTTOM SHEET LACI HALUS */
-    .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
-      display: flex; align-items: flex-end; justify-content: center; z-index: 999;
-    }
-    .sheet-box {
-      width: 100%; max-width: 440px; background: var(--surface); border-top: 1px solid var(--line);
-      border-radius: 24px 24px 0 0; padding: 20px 20px 28px; animation: slideUp 0.22s ease-out;
-    }
-    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-    /* HEADER & SALDO ALA OKX */
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 18px 8px; position: sticky; top: 0; background: rgba(9, 10, 15, 0.88);
-      backdrop-filter: blur(12px); z-index: 40;
-    }
-    .net-pill {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2);
-      border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text);
-    }
-    .hero-balance { padding: 14px 18px 18px; text-align: center; }
-    .addr-chip {
-      display: inline-flex; align-items: center; gap: 6px; background: var(--surface);
-      border: 1px solid var(--line); padding: 5px 12px; border-radius: 99px;
-      font-size: 11.5px; color: var(--muted); cursor: pointer; font-weight: 600;
-    }
-    .big-num { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin: 10px 0 4px; }
-
-    /* TOMBOL AKSI BULAT 4 KOLOM */
-    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 0 18px 18px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; position: sticky; top: 0; background: rgba(8,9,13,0.9); backdrop-filter: blur(12px); z-index: 40; border-bottom: 1px solid var(--line); }
+    .pill-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; }
+    .hero-balance { padding: 18px 16px 14px; text-align: center; }
+    .big-num { font-size: 32px; font-weight: 800; letter-spacing: -0.8px; margin: 8px 0 4px; }
+    .quick-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 14px 16px; }
     .qa-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-    .qa-circle {
-      width: 50px; height: 50px; border-radius: 50%; background: var(--surface-2);
-      border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text);
-    }
-    .qa-circle.accent { background: var(--accent); color: #090A0F; border: none; }
-    .qa-lbl { font-size: 11.5px; font-weight: 600; color: var(--text); }
-
-    /* DAFTAR ASET BERSIH */
-    .section-wrap { padding: 0 18px; }
-    .seg-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-    .seg-tab {
-      padding: 10px 2px; font-size: 13px; font-weight: 700; color: var(--muted);
-      cursor: pointer; border-bottom: 2px solid transparent;
-    }
+    .qa-circle { width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text); }
+    .qa-circle.accent { background: var(--accent); color: #08090D; border: none; }
+    .qa-lbl { font-size: 11px; font-weight: 600; }
+    .section-wrap { padding: 0 16px; }
+    .seg-tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line); margin-bottom: 10px; overflow-x: auto; white-space: nowrap; }
+    .seg-tab { padding: 10px 2px; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
     .seg-tab.active { color: var(--text); border-bottom-color: var(--accent); }
-    .asset-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 13px 0; border-bottom: 1px solid var(--line);
-    }
-    .coin-avatar {
-      width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--accent);
-    }
-
-    /* NAVIGASI BAWAH MODERN */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px;
-      background: rgba(18, 20, 28, 0.95); backdrop-filter: blur(14px); border-top: 1px solid var(--line);
-      display: flex; justify-content: space-around; padding: 8px 4px 12px; z-index: 100;
-    }
-    .bnav-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 600; cursor: pointer;
-    }
+    .asset-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .coin-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: var(--accent); overflow: hidden; }
+    .coin-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .panel-box { background: var(--surface); border-radius: 18px; padding: 16px; border: 1px solid var(--line); margin-top: 10px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: rgba(17,19,26,0.96); backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 8px 2px 12px; z-index: 100; }
+    .bnav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
     .bnav-btn.active { color: var(--accent); }
-    .panel-box { background: var(--surface); border-radius: 18px; padding: 16px; border: 1px solid var(--line); }
-    .qr-wrap { background: #fff; padding: 12px; border-radius: 16px; width: fit-content; margin: 14px auto; }
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; z-index: 999; }
+    .sheet-box { width: 100%; max-width: 440px; background: var(--surface); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 20px 20px 28px; }
     .status { font-size: 12px; padding: 11px; border-radius: 12px; background: var(--surface-2); margin-top: 10px; word-break: break-all; }
     .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
     .nft-card { background: var(--surface-2); border-radius: 14px; padding: 9px; border: 1px solid var(--line); }
-    .nft-img { width: 100%; height: 115px; object-fit: cover; border-radius: 10px; background: var(--bg); }
+    .nft-img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; background: var(--bg); }
   </style>
 </head>
 <body>
-  <!-- LAYAR PEMBUKA (SPLASH SCREEN) ANIMASI LILITAN BP & TEKS BERURUTAN -->
-  <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center,#141722 0%,#090A0F 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.6s ease;">
+  <!-- SPLASH SCREEN ANIMASI LILITAN BP & TEKS BERURUTAN -->
+  <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center,#141722 0%,#08090D 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.55s ease;">
     <div style="position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center;">
-      <!-- Cincin kilau luar yang berputar melilit mutiara -->
       <div class="bp-orbit-ring"></div>
       <div class="bp-orbit-ring reverse"></div>
-      <!-- Logo Mutiara Hitam & BP -->
       <img src="logo-blackpearl.png" alt="Black Pearl" class="bp-pearl-core" />
     </div>
-
-    <!-- Huruf BLACK PEARL muncul berurutan satu per satu -->
-    <div class="bp-seq-title" aria-label="BLACK PEARL">
-      <span style="--d:0.25s">B</span><span style="--d:0.35s">L</span><span style="--d:0.45s">A</span><span style="--d:0.55s">C</span><span style="--d:0.65s">K</span>
-      <span style="--d:0.75s;width:12px;"></span>
-      <span style="--d:0.85s">P</span><span style="--d:0.95s">E</span><span style="--d:1.05s">A</span><span style="--d:1.15s">R</span><span style="--d:1.25s">L</span>
+    <div class="bp-seq-title">
+      <span style="--d:0.2s">B</span><span style="--d:0.3s">L</span><span style="--d:0.4s">A</span><span style="--d:0.5s">C</span><span style="--d:0.6s">K</span>
+      <span style="--d:0.7s;width:12px;"></span>
+      <span style="--d:0.8s">P</span><span style="--d:0.9s">E</span><span style="--d:1.0s">A</span><span style="--d:1.1s">R</span><span style="--d:1.2s">L</span>
     </div>
-    <div style="font-size:11px;color:#8A93A6;letter-spacing:2.5px;margin-top:8px;opacity:0;animation:fadeSub 0.8s ease 1.4s forwards;">UNIVERSAL WEB3 VAULT</div>
+    <div style="font-size:10.5px;color:#8A93A6;letter-spacing:2.5px;margin-top:8px;opacity:0;animation:fadeSub 0.8s ease 1.3s forwards;">UNIVERSAL WEB3 SUPER-WALLET</div>
   </div>
   <style>
-    .bp-pearl-core {
-      width: 158px; height: 158px; object-fit: cover; border-radius: 50%;
-      box-shadow: 0 0 35px rgba(245, 184, 0, 0.25), 0 12px 30px rgba(0, 0, 0, 0.9);
-      animation: pearlEmergence 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .bp-orbit-ring {
-      position: absolute; inset: 2px; border-radius: 50%;
-      border: 2.5px solid transparent;
-      border-top-color: #F5B800; border-right-color: rgba(245, 184, 0, 0.45);
-      animation: wrapSpin 2.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-      pointer-events: none;
-    }
-    .bp-orbit-ring.reverse {
-      inset: 9px; border-top-color: transparent; border-right-color: transparent;
-      border-bottom-color: #CBD5E1; border-left-color: rgba(203, 213, 225, 0.5);
-      animation: wrapSpinRev 2.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-    }
-    .bp-seq-title {
-      display: flex; align-items: center; justify-content: center;
-      margin-top: 22px; font-size: 21px; font-weight: 800; letter-spacing: 4px; color: #FFFFFF;
-    }
-    .bp-seq-title span {
-      display: inline-block; opacity: 0; transform: translateY(12px) scale(0.85);
-      animation: letterReveal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) var(--d) forwards;
-    }
-    @keyframes pearlEmergence {
-      0% { transform: scale(0.65) rotate(-35deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-    @keyframes wrapSpin {
-      0% { transform: rotate(0deg) scale(1.12); }
-      50% { transform: rotate(180deg) scale(0.98); }
-      100% { transform: rotate(360deg) scale(1.12); }
-    }
-    @keyframes wrapSpinRev {
-      0% { transform: rotate(360deg) scale(0.96); }
-      50% { transform: rotate(180deg) scale(1.06); }
-      100% { transform: rotate(0deg) scale(0.96); }
-    }
-    @keyframes letterReveal {
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes fadeSub {
-      to { opacity: 1; }
-    }
+    .bp-pearl-core { width:156px;height:156px;object-fit:cover;border-radius:50%;box-shadow:0 0 35px rgba(245,184,0,0.25);animation:pearlEmergence 1.3s ease forwards; }
+    .bp-orbit-ring { position:absolute;inset:2px;border-radius:50%;border:2.5px solid transparent;border-top-color:#F5B800;border-right-color:rgba(245,184,0,0.45);animation:wrapSpin 2.2s linear infinite; }
+    .bp-orbit-ring.reverse { inset:9px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:#CBD5E1;border-left-color:rgba(203,213,225,0.5);animation:wrapSpinRev 2.6s linear infinite; }
+    .bp-seq-title { display:flex;margin-top:20px;font-size:21px;font-weight:800;letter-spacing:4px;color:#FFF; }
+    .bp-seq-title span { opacity:0;transform:translateY(10px);animation:letterReveal 0.4s ease var(--d) forwards; }
+    @keyframes pearlEmergence { from { transform:scale(0.7);opacity:0; } to { transform:scale(1);opacity:1; } }
+    @keyframes wrapSpin { to { transform:rotate(360deg); } }
+    @keyframes wrapSpinRev { to { transform:rotate(-360deg); } }
+    @keyframes letterReveal { to { opacity:1;transform:translateY(0); } }
+    @keyframes fadeSub { to { opacity:1; } }
   </style>
 
   <div class="app">
-    <!-- LAYAR ONBOARDING BERSIH ALA OKX & TRUST WALLET -->
-    <div id="authScreen" class="onboard-wrap">
+    <!-- ONBOARDING -->
+    <div id="authScreen" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:36px 22px 28px;text-align:center;">
       <div style="margin-top:16px;">
-        <img src="logo-blackpearl.png" alt="Black Pearl" style="width:185px;height:185px;object-fit:contain;border-radius:24px;margin:0 auto 12px;display:block;" />
-        <p class="onboard-sub">Gerbang universal untuk Seluruh Jaringan Kripto, NFT, Meme Coin, Saham AS &amp; Obligasi dalam satu brankas non-kustodian.</p>
+        <img src="logo-blackpearl.png" style="width:180px;height:180px;object-fit:contain;border-radius:24px;margin:0 auto 12px;display:block;" />
+        <p class="muted" style="font-size:13.5px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Web3 Multi-Chain lengkap setara OKX, MetaMask, Trust Wallet &amp; Phantom dalam satu aplikasi.</p>
       </div>
-
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:24px;">
-        <div id="unlockQuickBox" class="hidden" style="margin-bottom:6px;">
-          <button class="btn btn-green" onclick="openAuthSheet('unlock')">Buka Dompet Tersimpan</button>
-        </div>
+        <div id="unlockQuickBox" class="hidden"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Buka Dompet Tersimpan</button></div>
         <button class="btn btn-primary" onclick="openAuthSheet('create')">Buat Dompet Baru</button>
-        <button class="btn btn-secondary" onclick="openAuthSheet('import')">Saya Sudah Punya Dompet (12 Kata)</button>
+        <button class="btn btn-secondary" onclick="openAuthSheet('import')">Impor 12 / 24 Kata Pemulihan</button>
       </div>
     </div>
 
-    <!-- BOTTOM SHEET UNTUK PIN & 12 KATA (MUNCUL HALUS SAAT DIKLIK) -->
+    <!-- BOTTOM SHEET LOGIN / IMPOR -->
     <div id="authSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeAuthSheet()">
       <div class="sheet-box">
-        <div style="width:38px;height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:0 auto 16px;"></div>
+        <div style="width:38px;height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:0 auto 14px;"></div>
         <h3 id="sheetTitle" style="margin:0 0 6px;font-size:18px;">Buat Dompet Baru</h3>
-        <p id="sheetSub" class="muted" style="margin:0 0 14px;">Buat PIN lokal untuk mengenkripsi kunci pribadi di perangkat Anda.</p>
-
+        <p id="sheetSub" class="muted" style="margin:0 0 12px;">Buat PIN lokal untuk mengenkripsi kunci pribadi di perangkat Anda.</p>
         <div id="sheetImportGroup" class="hidden" style="margin-bottom:10px;">
-          <textarea id="importPhrase" rows="3" placeholder="Tempel 12 kata pemulihan (seed phrase) dari PAPUA-CHAIN atau dompet lain..."></textarea>
+          <textarea id="importPhrase" rows="3" placeholder="Tempel 12 atau 24 kata pemulihan..."></textarea>
         </div>
-
         <input type="password" id="sheetPinInput" placeholder="Masukkan PIN Keamanan (Min. 6 karakter)" style="margin-bottom:12px;" />
         <button id="sheetSubmitBtn" class="btn btn-primary" onclick="submitAuthSheet()">Lanjutkan</button>
       </div>
     </div>
 
-    <!-- DASBOR UTAMA MODERN -->
+    <!-- DASBOR UTAMA -->
     <div id="walletScreen" class="hidden">
       <div class="top-bar">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <img src="logo-blackpearl.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;" />
-          <span style="font-weight:800;font-size:14px;letter-spacing:0.3px;">BlackPearl</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <img src="logo-blackpearl.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover;" />
+          <select id="accountSelect" class="pill-btn" style="padding:5px 8px;font-size:11.5px;width:auto;" onchange="switchSubAccount()">
+            <option value="0">Account 1</option>
+          </select>
+          <button class="pill-btn" style="padding:5px 8px;font-size:11.5px;color:var(--accent);" onclick="addNewSubAccount()" title="Tambah Akun Baru">+Akun</button>
         </div>
-        <select id="networkSelect" class="net-pill" style="width:auto;max-width:190px;" onchange="switchNetwork()">
+        <select id="networkSelect" class="pill-btn" style="width:auto;max-width:155px;padding:5px 9px;font-size:11.5px;" onchange="switchNetwork()">
           <option value="bsc">BNB Smart Chain</option>
           <option value="eth">Ethereum</option>
           <option value="sol">Solana</option>
@@ -272,76 +158,81 @@
           <option value="gnosis">Gnosis</option>
           <option value="ftm">Fantom</option>
           <option value="cro">Cronos</option>
-          <option value="kava">Kava EVM</option>
-          <option value="metis">Metis</option>
-          <option value="manta">Manta Pacific</option>
-          <option value="mode">Mode</option>
-          <option value="moonbeam">Moonbeam</option>
-          <option value="aurora">Aurora</option>
-          <option value="klay">Kaia</option>
           <option value="core">Core DAO</option>
         </select>
       </div>
 
-      <!-- TAB 1: BERANDA DOMPET & PORTOFOLIO -->
+      <!-- VIEW 1: DOMPET & PORTOFOLIO LENGKAP -->
       <div id="view-wallet">
         <div class="hero-balance">
-          <div class="addr-chip" id="walletAddressPill" onclick="copyAddress()">0x0000...0000 📋</div>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <div class="pill-btn" id="walletAddressPill" onclick="copyAddress()" style="color:var(--accent);font-size:11.5px;">0x0000...0000 📋</div>
+            <button class="pill-btn" onclick="switchNetwork()" style="padding:6px 10px;color:var(--accent);">↻</button>
+          </div>
           <div class="big-num" id="nativeBalance">0.0000 BNB</div>
-          <div class="muted" id="networkLabel">BNB Smart Chain • Non-Custodial</div>
+          <div class="muted" id="usdEstBalance">≈ $0.00 USD • Non-Custodial</div>
         </div>
 
-        <!-- 4 TOMBOL AKSI BULAT MODERN -->
+        <!-- 5 AKSI CEPAT ALA OKX & PHANTOM -->
         <div class="quick-actions">
           <div class="qa-item" onclick="switchNav('send')">
-            <div class="qa-circle accent">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-            </div>
+            <div class="qa-circle accent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
             <span class="qa-lbl">Kirim</span>
           </div>
           <div class="qa-item" onclick="switchNav('receive')">
-            <div class="qa-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-            </div>
+            <div class="qa-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
             <span class="qa-lbl">Terima</span>
           </div>
-          <div class="qa-item" onclick="switchNav('swap')">
-            <div class="qa-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg>
-            </div>
+          <div class="qa-item" onclick="switchNav('trade');switchTradeMode('swap')">
+            <div class="qa-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg></div>
             <span class="qa-lbl">Swap</span>
           </div>
+          <div class="qa-item" onclick="switchNav('trade');switchTradeMode('bridge')">
+            <div class="qa-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+            <span class="qa-lbl">Bridge</span>
+          </div>
           <div class="qa-item" onclick="switchAssetCategory('defi')">
-            <div class="qa-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
-            </div>
-            <span class="qa-lbl">Beli / Fiat</span>
+            <div class="qa-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></div>
+            <span class="qa-lbl">Beli/Fiat</span>
           </div>
         </div>
 
         <div class="section-wrap">
           <div class="seg-tabs">
-            <div class="seg-tab active" id="cat-crypto" onclick="switchAssetCategory('crypto')">Kripto</div>
+            <div class="seg-tab active" id="cat-crypto" onclick="switchAssetCategory('crypto')">Dompet Saya</div>
+            <div class="seg-tab" id="cat-market" onclick="switchAssetCategory('market')">Pasar Live</div>
             <div class="seg-tab" id="cat-stocks" onclick="switchAssetCategory('stocks')">Saham AS</div>
             <div class="seg-tab" id="cat-bonds" onclick="switchAssetCategory('bonds')">Obligasi</div>
-            <div class="seg-tab" id="cat-defi" onclick="switchAssetCategory('defi')">Fiat &amp; DeFi</div>
+            <div class="seg-tab" id="cat-defi" onclick="switchAssetCategory('defi')">Fiat/DeFi</div>
           </div>
           <div id="assetListContainer"></div>
+          <button class="btn btn-secondary" style="margin-top:12px;padding:11px;font-size:12.5px;" onclick="openCustomTokenModal()">+ Import Token Kustom (Alamat Kontrak)</button>
         </div>
       </div>
 
-            <!-- TAB 2: RECEIVE / DEPOSIT QR -->
+            <!-- MODAL IMPORT TOKEN KUSTOM (ALA METAMASK & TRUST WALLET) -->
+      <div id="customTokenSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeCustomTokenModal()">
+        <div class="sheet-box">
+          <div style="width:38px;height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:0 auto 14px;"></div>
+          <h3 style="margin:0 0 6px;font-size:17px;">Import Token Kustom</h3>
+          <p class="muted" style="margin:0 0 12px;">Tempel alamat kontrak token ERC-20 / BEP-20 di jaringan aktif. Simbol &amp; desimal otomatis terdeteksi.</p>
+          <input type="text" id="customTokenCaInput" placeholder="Alamat Kontrak Token (0x...)" style="margin-bottom:10px;" />
+          <button class="btn btn-primary" onclick="saveCustomToken()">Deteksi &amp; Tambahkan Token</button>
+        </div>
+      </div>
+
+      <!-- VIEW 2: RECEIVE / DEPOSIT QR -->
       <div id="view-receive" class="section-wrap hidden">
         <div class="panel-box" style="text-align:center;">
           <h3 style="margin:0 0 6px;font-size:17px;">Terima Aset</h3>
-          <p class="muted">Pindai kode QR atau salin alamat jaringan aktif untuk menerima kripto, NFT, saham RWA, atau obligasi.</p>
-          <div id="qrcode" class="qr-wrap"></div>
+          <p class="muted">Kirim aset jaringan aktif ke alamat atau QR Code di bawah ini.</p>
+          <div id="qrcode" style="background:#fff;padding:12px;border-radius:16px;width:fit-content;margin:14px auto;"></div>
           <div class="status" id="fullAddressBox" style="color:var(--accent);font-weight:700;">-</div>
           <button class="btn btn-primary" style="margin-top:12px;" onclick="copyAddress()">Salin Alamat Dompet</button>
         </div>
       </div>
 
-      <!-- TAB 3: KIRIM ASET -->
+      <!-- VIEW 3: KIRIM ASET -->
       <div id="view-send" class="section-wrap hidden">
         <div class="panel-box">
           <h3 style="margin:0 0 12px;font-size:17px;">Kirim (<span id="sendSymbol">BNB</span>)</h3>
@@ -350,39 +241,85 @@
           <label class="muted">Alamat Tujuan</label>
           <input type="text" id="sendTo" placeholder="0x... atau alamat Solana" style="margin:6px 0 12px;" />
           <label class="muted">Jumlah Kirim</label>
-          <input type="number" id="sendAmount" step="any" placeholder="0.01" style="margin:6px 0 14px;" />
+          <input type="number" id="sendAmount" step="any" placeholder="0.01" style="margin:6px 0 4px;" />
+          <button type="button" onclick="fillMaxSendAmount()" style="background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;padding:0 0 12px;cursor:pointer;text-align:right;width:100%;">Gunakan Saldo Maksimal (MAX)</button>
           <button class="btn btn-primary" onclick="sendAssetOnChain()">Kirim Sekarang</button>
           <div id="sendStatus" class="status hidden"></div>
         </div>
       </div>
 
-      <!-- TAB 4: SWAP / TRADING DEX -->
-      <div id="view-swap" class="section-wrap hidden">
-        <div class="panel-box">
+      <!-- VIEW 4: TRADING LENGKAP 4-IN-1 (SWAP, LIMIT ORDER, BRIDGE, PERPS FUTURES) -->
+      <div id="view-trade" class="section-wrap hidden">
+        <div class="seg-tabs">
+          <div class="seg-tab active" id="trTab-swap" onclick="switchTradeMode('swap')">Swap Instan</div>
+          <div class="seg-tab" id="trTab-limit" onclick="switchTradeMode('limit')">Limit Order</div>
+          <div class="seg-tab" id="trTab-bridge" onclick="switchTradeMode('bridge')">Bridge</div>
+          <div class="seg-tab" id="trTab-perps" onclick="switchTradeMode('perps')">Perps / Futures</div>
+        </div>
+
+        <!-- SUB: SWAP INSTAN -->
+        <div id="trPane-swap" class="panel-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <h3 style="margin:0;font-size:17px;">Swap Universal</h3>
+            <h4 style="margin:0;">Swap DEX Agregator</h4>
             <span style="font-size:11px;color:var(--green);font-weight:700;">Fee 0.8%</span>
           </div>
-          <p class="muted" style="margin-bottom:12px;">Tukar kripto, meme coin, saham AS (NVDA, AAPL), dan obligasi US Treasury langsung on-chain.</p>
           <label class="muted">Jumlah Jual (<span id="swapFromSym">BNB</span>)</label>
-          <input type="number" id="swapAmount" step="any" placeholder="0.05" style="margin:6px 0 12px;" />
+          <input type="number" id="swapAmount" step="any" placeholder="0.05" style="margin:6px 0 10px;" />
           <label class="muted">Aset Tujuan</label>
           <select id="swapBuyPreset" style="margin:6px 0 8px;" onchange="document.getElementById('swapBuyToken').value = this.value"></select>
-          <input type="text" id="swapBuyToken" placeholder="Atau tempel alamat kontrak 0x..." style="margin-bottom:14px;" />
+          <input type="text" id="swapBuyToken" placeholder="Atau tempel kontrak 0x..." style="margin-bottom:12px;" />
           <button class="btn btn-green" onclick="getSwapQuote()">Tukar Sekarang</button>
           <div id="swapStatus" class="status hidden"></div>
         </div>
+
+        <!-- SUB: LIMIT ORDER -->
+        <div id="trPane-limit" class="panel-box hidden">
+          <h4 style="margin:0 0 6px;">Limit Order Terdesentralisasi</h4>
+          <p class="muted" style="margin-bottom:12px;">Pasang target harga beli/jual otomatis tanpa biaya gas pembatalan (via CoW Swap / 1inch Limit).</p>
+          <input type="number" id="limitAmtIn" placeholder="Jumlah Token Jual" style="margin-bottom:8px;" />
+          <input type="number" id="limitTargetPrice" placeholder="Target Harga Eksekusi (USD)" style="margin-bottom:12px;" />
+          <button class="btn btn-primary" onclick="openExternalSafe('https:'+'//swap.cow'+'.fi/#/1/limit')">Buka Mesin Limit Order ↗</button>
+        </div>
+
+        <!-- SUB: CROSS-CHAIN BRIDGE -->
+        <div id="trPane-bridge" class="panel-box hidden">
+          <h4 style="margin:0 0 6px;">Bridge Lintas Jaringan</h4>
+          <p class="muted" style="margin-bottom:12px;">Pindahkan aset antar jaringan (misal: BNB Chain ke Solana, Ethereum ke Arbitrum/Base) dalam hitungan detik.</p>
+          <button class="btn btn-primary" style="margin-bottom:8px;" onclick="openExternalSafe('https:'+'//jumper'+'.exchange/')">Buka Jumper Multi-Chain Bridge ↗</button>
+          <button class="btn btn-secondary" onclick="openExternalSafe('https:'+'//www.orbiter'+'.finance/')">Buka Orbiter Layer-2 Bridge ↗</button>
+        </div>
+
+        <!-- SUB: PERPS / FUTURES LEVERAGE -->
+        <div id="trPane-perps" class="panel-box hidden">
+          <h4 style="margin:0 0 6px;">Perpetual Futures (Leverage hingga 50x)</h4>
+          <p class="muted" style="margin-bottom:12px;">Trading Long/Short BTC, ETH, SOL &amp; Meme Coin langsung dari brankas non-kustodian Anda tanpa KYC.</p>
+          <button class="btn btn-green" style="margin-bottom:8px;" onclick="openExternalSafe('https:'+'//app.hyperliquid'+'.xyz/trade')">Trading di Hyperliquid Perps ↗</button>
+          <button class="btn btn-secondary" onclick="openExternalSafe('https:'+'//app.gmx'+'.io/#/trade')">Trading di GMX Perpetuals ↗</button>
+        </div>
       </div>
 
-      <!-- TAB 5: STUDIO (NFT MARKETPLACE & MEME COIN LAUNCHPAD) -->
+      <!-- VIEW 5: WEB3 DAPP BROWSER (ALA METAMASK & TRUST WALLET) -->
+      <div id="view-browser" class="section-wrap hidden">
+        <div class="panel-box">
+          <h4 style="margin:0 0 8px;">Web3 DApp Browser</h4>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <input type="text" id="dappUrlInput" placeholder="Ketik URL DApp (https://...)" />
+            <button class="btn btn-primary" style="width:auto;padding:0 16px;" onclick="launchDappUrl()">Buka</button>
+          </div>
+          <div class="muted" style="margin-bottom:8px;font-weight:700;">Ekosistem Web3 Populer</div>
+          <div id="dappDirectoryList"></div>
+        </div>
+      </div>
+
+
+            <!-- VIEW 6: STUDIO (NFT MARKETPLACE, MEME COIN FACTORY & TAMBAH JARINGAN) -->
       <div id="view-studio" class="section-wrap hidden">
         <div class="seg-tabs">
           <div class="seg-tab active" id="stTab-nft" onclick="switchStudioSub('nft')">NFT Market</div>
-          <div class="seg-tab" id="stTab-meme" onclick="switchStudioSub('meme')">Buat Meme Coin</div>
+          <div class="seg-tab" id="stTab-meme" onclick="switchStudioSub('meme')">Meme Coin</div>
           <div class="seg-tab" id="stTab-chain" onclick="switchStudioSub('chain')">+ Jaringan</div>
         </div>
 
-        <!-- SUB: NFT BUAT, JUAL & BELI -->
         <div id="studio-nft">
           <div class="panel-box" style="margin-bottom:12px;">
             <h4 style="margin:0 0 8px;">Buat &amp; Pasang Jual NFT (<span id="nftChainLabel">BSC</span>)</h4>
@@ -396,7 +333,6 @@
           <div id="nftMarketGrid" class="nft-grid"></div>
         </div>
 
-        <!-- SUB: MEME COIN LAUNCHPAD -->
         <div id="studio-meme" class="hidden">
           <div class="panel-box">
             <h4 style="margin:0 0 6px;">Meme Coin Factory (<span id="memeChainLabel">BSC</span>)</h4>
@@ -407,9 +343,9 @@
             <button class="btn btn-green" onclick="deployMemeCoin()">Luncurkan Meme Coin</button>
             <div id="memeStatus" class="status hidden"></div>
           </div>
+          <div id="liveMemeListWrap" style="margin-top:14px;"></div>
         </div>
 
-        <!-- SUB: TAMBAH JARINGAN GLOBAL -->
         <div id="studio-chain" class="hidden">
           <div class="panel-box">
             <h4 style="margin:0 0 6px;">Seluruh Jaringan Kripto Dunia</h4>
@@ -427,26 +363,33 @@
         </div>
       </div>
 
-      <!-- TAB 6: PENGATURAN & 12 KATA -->
+      <!-- VIEW 7: BRANKAS, RIWAYAT EXPLORER & EXPORT PRIVATE KEY -->
       <div id="view-settings" class="section-wrap hidden">
         <div class="panel-box">
-          <h3 style="margin:0 0 6px;font-size:17px;">Keamanan &amp; Sinkronisasi</h3>
-          <p class="muted" style="margin-bottom:12px;">Gunakan 12 kata pemulihan ini untuk menyinkronkan saldo dengan aplikasi PAPUA-CHAIN atau dompet Web3 lainnya.</p>
-          <button class="btn btn-secondary" onclick="revealSeed()">Tampilkan 12 Kata Pemulihan</button>
+          <h3 style="margin:0 0 6px;font-size:17px;">Brankas &amp; Riwayat On-Chain</h3>
+          <p class="muted" style="margin-bottom:12px;">Kelola 12 kata pemulihan, Private Key per akun, dan cek riwayat transaksi blockchain.</p>
+          <button class="btn btn-primary" style="margin-bottom:8px;" onclick="openAddressExplorer()">Lihat Riwayat Transaksi On-Chain ↗</button>
+          <button class="btn btn-secondary" style="margin-bottom:8px;" onclick="revealSeed()">Tampilkan 12 Kata Pemulihan</button>
+          <button class="btn btn-secondary" style="margin-bottom:8px;" onclick="revealPrivateKey()">Export Private Key Akun Ini</button>
           <div id="seedDisplay" class="status hidden" style="color:var(--accent);font-weight:700;"></div>
-          <button class="btn btn-secondary" style="margin-top:12px;color:var(--red);" onclick="lockWallet()">Kunci Dompet BlackPearl</button>
+          <button class="btn btn-secondary" style="margin-top:10px;" onclick="lockWallet()">Kunci Aplikasi</button>
+          <button class="btn btn-secondary" style="margin-top:8px;border-color:var(--red);color:var(--red);" onclick="resetVaultComplete()">Keluar &amp; Hapus Brankas dari HP Ini</button>
         </div>
       </div>
 
-      <!-- BILAH NAVIGASI BAWAH TETAP (ALA OKX / TRUST WALLET) -->
+      <!-- BILAH NAVIGASI BAWAH 5 TAB (ALA OKX / TRUST WALLET / PHANTOM) -->
       <nav class="bottom-nav">
         <button class="bnav-btn active" id="nav-wallet" onclick="switchNav('wallet')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 00-1-1H5a2 2 0 000 4h15a1 1 0 011 1v4h-3a2 2 0 000 4h3a1 1 0 001-1v-2a1 1 0 00-1-1"/><path d="M3 5v14a2 2 0 002 2h15a1 1 0 001-1v-4"/></svg>
           <span>Dompet</span>
         </button>
-        <button class="bnav-btn" id="nav-swap" onclick="switchNav('swap')">
+        <button class="bnav-btn" id="nav-trade" onclick="switchNav('trade')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg>
           <span>Trading</span>
+        </button>
+        <button class="bnav-btn" id="nav-browser" onclick="switchNav('browser')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          <span>Browser</span>
         </button>
         <button class="bnav-btn" id="nav-studio" onclick="switchNav('studio')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -459,7 +402,7 @@
       </nav>
     </div>
   </div>
-    <script>
+  <script>
     const DEVELOPER_FEE_RECIPIENT = "0x47d5dd20b255ba53cef455abefd11120f441c806";
     const FEE_BPS = 80;
     const ZEROX_API_KEY = "";
@@ -468,9 +411,22 @@
     const BP_SB_KEY = "sb_publishable_PLBGABg7dyLEadbcMf52ng_VIAG_gTB";
 
     const ERC20_ABI = [
-      "function balanceOf(address owner) view returns (uint256)",
+      "function name() view returns (string)",
+      "function symbol() view returns (string)",
       "function decimals() view returns (uint8)",
+      "function balanceOf(address owner) view returns (uint256)",
       "function transfer(address to, uint256 amount) returns (bool)"
+    ];
+
+    const POPULAR_DAPPS = [
+      { name: "PancakeSwap DEX", desc: "Swap & Farming terpopuler di BNB Smart Chain", url: "https:" + "//pancakeswap" + ".finance/swap" },
+      { name: "Uniswap Protocol", desc: "DEX Multi-Chain Ethereum, Arbitrum, Base & Polygon", url: "https:" + "//app.uniswap" + ".org/" },
+      { name: "Jupiter Aggregator", desc: "DEX & Perps nomor 1 di jaringan Solana", url: "https:" + "//jup" + ".ag/" },
+      { name: "Hyperliquid Perps", desc: "Trading Futures Leverage hingga 50x tanpa KYC", url: "https:" + "//app.hyperliquid" + ".xyz/trade" },
+      { name: "Pump.fun Launchpad", desc: "Buat & trading Meme Coin viral di Solana", url: "https:" + "//pump" + ".fun/" },
+      { name: "OpenSea NFT Market", desc: "Pasar NFT global lintas jaringan", url: "https:" + "//opensea" + ".io/" },
+      { name: "Polymarket Web3", desc: "Pasar prediksi terdesentralisasi global", url: "https:" + "//polymarket" + ".com/" },
+      { name: "Revoke.cash Security", desc: "Cabut izin approval smart contract berisiko", url: "https:" + "//revoke" + ".cash/" }
     ];
 
     const RWA_CATALOG = {
@@ -492,34 +448,26 @@
     };
 
     const NETWORKS = {
-      bsc:     { type: "evm", name: "BNB Smart Chain", chainId: 56, symbol: "BNB", rpc: "https:" + "//bsc-dataseed" + ".binance.org/", explorer: "https:" + "//bscscan" + ".com/tx/", usdt: "0x55d398326f99059fF775485246999027B3197955" },
-      eth:     { type: "evm", name: "Ethereum Mainnet", chainId: 1, symbol: "ETH", rpc: "https:" + "//eth" + ".llamarpc.com", explorer: "https:" + "//etherscan" + ".io/tx/", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
-      sol:     { type: "sol", name: "Solana Mainnet", chainId: 0, symbol: "SOL", rpc: "https:" + "//api.mainnet-beta" + ".solana.com", explorer: "https:" + "//solscan" + ".io/tx/", usdt: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" },
-      arb:     { type: "evm", name: "Arbitrum One", chainId: 42161, symbol: "ETH", rpc: "https:" + "//arb1" + ".arbitrum.io/rpc", explorer: "https:" + "//arbiscan" + ".io/tx/", usdt: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9" },
-      op:      { type: "evm", name: "Optimism Mainnet", chainId: 10, symbol: "ETH", rpc: "https:" + "//mainnet" + ".optimism.io", explorer: "https:" + "//optimistic.etherscan" + ".io/tx/", usdt: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58" },
-      base:    { type: "evm", name: "Base Network", chainId: 8453, symbol: "ETH", rpc: "https:" + "//mainnet" + ".base.org", explorer: "https:" + "//basescan" + ".org/tx/", usdt: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
-      pol:     { type: "evm", name: "Polygon POS", chainId: 137, symbol: "POL", rpc: "https:" + "//polygon-rpc" + ".com", explorer: "https:" + "//polygonscan" + ".com/tx/", usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F" },
-      avax:    { type: "evm", name: "Avalanche C-Chain", chainId: 43114, symbol: "AVAX", rpc: "https:" + "//api.avax" + ".network/ext/bc/C/rpc", explorer: "https:" + "//snowtrace" + ".io/tx/", usdt: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7" },
-      zksync:  { type: "evm", name: "zkSync Era", chainId: 324, symbol: "ETH", rpc: "https:" + "//mainnet.era" + ".zksync.io", explorer: "https:" + "//explorer" + ".zksync.io/tx/", usdt: "0x493257fD37EDB34451f62EDf8D2a0C418852bA4C" },
-      linea:   { type: "evm", name: "Linea Mainnet", chainId: 59144, symbol: "ETH", rpc: "https:" + "//rpc" + ".linea.build", explorer: "https:" + "//lineascan" + ".build/tx/", usdt: "0xA219439258ca9da29E9Cc4cE5596924745e12B93" },
-      scroll:  { type: "evm", name: "Scroll Mainnet", chainId: 534352, symbol: "ETH", rpc: "https:" + "//rpc" + ".scroll.io", explorer: "https:" + "//scrollscan" + ".com/tx/", usdt: "0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df" },
-      mantle:  { type: "evm", name: "Mantle Network", chainId: 5000, symbol: "MNT", rpc: "https:" + "//rpc" + ".mantle.xyz", explorer: "https:" + "//mantlescan" + ".xyz/tx/", usdt: "0x201EBa5CC46D216Ce6DC03F6a759e8E766e956aE" },
-      blast:   { type: "evm", name: "Blast Mainnet", chainId: 81457, symbol: "ETH", rpc: "https:" + "//rpc" + ".blast.io", explorer: "https:" + "//blastscan" + ".io/tx/", usdt: "" },
-      celo:    { type: "evm", name: "Celo Mainnet", chainId: 42220, symbol: "CELO", rpc: "https:" + "//forno" + ".celo.org", explorer: "https:" + "//celoscan" + ".io/tx/", usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e" },
-      gnosis:  { type: "evm", name: "Gnosis Chain", chainId: 100, symbol: "xDAI", rpc: "https:" + "//rpc" + ".gnosischain.com", explorer: "https:" + "//gnosisscan" + ".io/tx/", usdt: "0x4ECaBa5870353805a9F068101A40E0f32ed605C6" },
-      ftm:     { type: "evm", name: "Fantom Opera", chainId: 250, symbol: "FTM", rpc: "https:" + "//rpcapi" + ".fantom.network", explorer: "https:" + "//ftmscan" + ".com/tx/", usdt: "0x049d68029688eAbF473097a2fC38ef61633A3C7A" },
-      cro:     { type: "evm", name: "Cronos Mainnet", chainId: 25, symbol: "CRO", rpc: "https:" + "//evm" + ".cronos.org", explorer: "https:" + "//cronoscan" + ".com/tx/", usdt: "0x66e428c3f67a68878562e79A0234c1F83c208770" },
-      kava:    { type: "evm", name: "Kava EVM", chainId: 2222, symbol: "KAVA", rpc: "https:" + "//evm" + ".kava.io", explorer: "https:" + "//kavascan" + ".com/tx/", usdt: "0x919C1c267BC06a7039e03fcc2eF738525769109c" },
-      metis:   { type: "evm", name: "Metis Andromeda", chainId: 1088, symbol: "METIS", rpc: "https:" + "//andromeda" + ".metis.io/?owner=1088", explorer: "https:" + "//andromeda-explorer" + ".metis.io/tx/", usdt: "0xbB06DCA3AE6887fAbF931640f67cab3e3a16F4dC" },
-      manta:   { type: "evm", name: "Manta Pacific", chainId: 169, symbol: "ETH", rpc: "https:" + "//pacific-rpc" + ".manta.network/http", explorer: "https:" + "//pacific-explorer" + ".manta.network/tx/", usdt: "0xf417F5A458eC102B90352F697D6e2Ac3A5020051" },
-      mode:    { type: "evm", name: "Mode Mainnet", chainId: 34443, symbol: "ETH", rpc: "https:" + "//mainnet" + ".mode.network", explorer: "https:" + "//modescan" + ".io/tx/", usdt: "0xf0F161fDA2712DB8b566946122a5af183995e2eD" },
-      moonbeam:{ type: "evm", name: "Moonbeam", chainId: 1284, symbol: "GLMR", rpc: "https:" + "//rpc.api" + ".moonbeam.network", explorer: "https:" + "//moonscan" + ".io/tx/", usdt: "" },
-      aurora:  { type: "evm", name: "Aurora Mainnet", chainId: 1313161554, symbol: "ETH", rpc: "https:" + "//mainnet" + ".aurora.dev", explorer: "https:" + "//explorer.mainnet" + ".aurora.dev/tx/", usdt: "" },
-      klay:    { type: "evm", name: "Kaia Mainnet", chainId: 8217, symbol: "KAIA", rpc: "https:" + "//public-en" + ".node.kaia.io", explorer: "https:" + "//kaiascan" + ".io/tx/", usdt: "" },
-      core:    { type: "evm", name: "Core DAO", chainId: 1116, symbol: "CORE", rpc: "https:" + "//rpc" + ".coredao.org", explorer: "https:" + "//scan" + ".coredao.org/tx/", usdt: "0x900101d06A7426441Ae63e9AB3B9b0F63Be145F1" }
+      bsc:    { type: "evm", cgId: "binancecoin", name: "BNB Smart Chain", chainId: 56, symbol: "BNB", rpc: "https:" + "//bsc-dataseed" + ".binance.org/", explorer: "https:" + "//bscscan" + ".com/", usdt: "0x55d398326f99059fF775485246999027B3197955" },
+      eth:    { type: "evm", cgId: "ethereum", name: "Ethereum Mainnet", chainId: 1, symbol: "ETH", rpc: "https:" + "//eth" + ".llamarpc.com", explorer: "https:" + "//etherscan" + ".io/", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+      sol:    { type: "sol", cgId: "solana", name: "Solana Mainnet", chainId: 0, symbol: "SOL", rpc: "https:" + "//api.mainnet-beta" + ".solana.com", explorer: "https:" + "//solscan" + ".io/", usdt: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" },
+      arb:    { type: "evm", cgId: "ethereum", name: "Arbitrum One", chainId: 42161, symbol: "ETH", rpc: "https:" + "//arb1" + ".arbitrum.io/rpc", explorer: "https:" + "//arbiscan" + ".io/", usdt: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9" },
+      op:     { type: "evm", cgId: "ethereum", name: "Optimism Mainnet", chainId: 10, symbol: "ETH", rpc: "https:" + "//mainnet" + ".optimism.io", explorer: "https:" + "//optimistic.etherscan" + ".io/", usdt: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58" },
+      base:   { type: "evm", cgId: "ethereum", name: "Base Network", chainId: 8453, symbol: "ETH", rpc: "https:" + "//mainnet" + ".base.org", explorer: "https:" + "//basescan" + ".org/", usdt: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+      pol:    { type: "evm", cgId: "matic-network", name: "Polygon POS", chainId: 137, symbol: "POL", rpc: "https:" + "//polygon-rpc" + ".com", explorer: "https:" + "//polygonscan" + ".com/", usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F" },
+      avax:   { type: "evm", cgId: "avalanche-2", name: "Avalanche C-Chain", chainId: 43114, symbol: "AVAX", rpc: "https:" + "//api.avax" + ".network/ext/bc/C/rpc", explorer: "https:" + "//snowtrace" + ".io/", usdt: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7" },
+      zksync: { type: "evm", cgId: "ethereum", name: "zkSync Era", chainId: 324, symbol: "ETH", rpc: "https:" + "//mainnet.era" + ".zksync.io", explorer: "https:" + "//explorer" + ".zksync.io/", usdt: "0x493257fD37EDB34451f62EDf8D2a0C418852bA4C" },
+      linea:  { type: "evm", cgId: "ethereum", name: "Linea Mainnet", chainId: 59144, symbol: "ETH", rpc: "https:" + "//rpc" + ".linea.build", explorer: "https:" + "//lineascan" + ".build/", usdt: "0xA219439258ca9da29E9Cc4cE5596924745e12B93" },
+      scroll: { type: "evm", cgId: "ethereum", name: "Scroll Mainnet", chainId: 534352, symbol: "ETH", rpc: "https:" + "//rpc" + ".scroll.io", explorer: "https:" + "//scrollscan" + ".com/", usdt: "0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df" },
+      mantle: { type: "evm", cgId: "mantle", name: "Mantle Network", chainId: 5000, symbol: "MNT", rpc: "https:" + "//rpc" + ".mantle.xyz", explorer: "https:" + "//mantlescan" + ".xyz/", usdt: "0x201EBa5CC46D216Ce6DC03F6a759e8E766e956aE" },
+      blast:  { type: "evm", cgId: "ethereum", name: "Blast Mainnet", chainId: 81457, symbol: "ETH", rpc: "https:" + "//rpc" + ".blast.io", explorer: "https:" + "//blastscan" + ".io/", usdt: "" },
+      celo:   { type: "evm", cgId: "celo", name: "Celo Mainnet", chainId: 42220, symbol: "CELO", rpc: "https:" + "//forno" + ".celo.org", explorer: "https:" + "//celoscan" + ".io/", usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e" },
+      gnosis: { type: "evm", cgId: "dai", name: "Gnosis Chain", chainId: 100, symbol: "xDAI", rpc: "https:" + "//rpc" + ".gnosischain.com", explorer: "https:" + "//gnosisscan" + ".io/", usdt: "0x4ECaBa5870353805a9F068101A40E0f32ed605C6" },
+      ftm:    { type: "evm", cgId: "fantom", name: "Fantom Opera", chainId: 250, symbol: "FTM", rpc: "https:" + "//rpcapi" + ".fantom.network", explorer: "https:" + "//ftmscan" + ".com/", usdt: "0x049d68029688eAbF473097a2fC38ef61633A3C7A" },
+      cro:    { type: "evm", cgId: "crypto-com-chain", name: "Cronos Mainnet", chainId: 25, symbol: "CRO", rpc: "https:" + "//evm" + ".cronos.org", explorer: "https:" + "//cronoscan" + ".com/", usdt: "0x66e428c3f67a68878562e79A0234c1F83c208770" },
+      core:   { type: "evm", cgId: "coredaoorg", name: "Core DAO", chainId: 1116, symbol: "CORE", rpc: "https:" + "//rpc" + ".coredao.org", explorer: "https:" + "//scan" + ".coredao.org/", usdt: "0x900101d06A7426441Ae63e9AB3B9b0F63Be145F1" }
     };
-
-    let activeWallet = null, activeSolKeypair = null, currentNetKey = "bsc", currentCat = "crypto", sheetMode = "create";
+            let rootMnemonicPhrase = "", activeWallet = null, activeSolKeypair = null, currentAccountIndex = 0, currentNetKey = "bsc", currentCat = "crypto", sheetMode = "create";
 
     window.onload = () => {
       setTimeout(() => {
@@ -527,70 +475,14 @@
         if (sp) { sp.style.opacity = "0"; setTimeout(() => sp.remove(), 550); }
       }, 2400);
       loadSavedCustomNetworks();
+      renderDappDirectory();
       if (localStorage.getItem("blackpearl_vault")) {
         document.getElementById("unlockQuickBox").classList.remove("hidden");
       }
     };
 
-    function openAuthSheet(mode) {
-      sheetMode = mode;
-      const sheet = document.getElementById("authSheet");
-      const impGrp = document.getElementById("sheetImportGroup");
-      const title = document.getElementById("sheetTitle");
-      const sub = document.getElementById("sheetSub");
-      const btn = document.getElementById("sheetSubmitBtn");
-      document.getElementById("sheetPinInput").value = "";
-
-      if (mode === "unlock") {
-        title.innerText = "Buka Brankas BlackPearl";
-        sub.innerText = "Masukkan PIN perangkat Anda untuk mengakses aset.";
-        impGrp.classList.add("hidden");
-        btn.innerText = "Buka Dompet";
-      } else if (mode === "import") {
-        title.innerText = "Impor & Sinkronkan 12 Kata";
-        sub.innerText = "Tempel 12 kata pemulihan dari PAPUA-CHAIN atau dompet Web3 lainnya.";
-        impGrp.classList.remove("hidden");
-        btn.innerText = "Pulihkan & Buka";
-      } else {
-        title.innerText = "Buat Dompet Baru";
-        sub.innerText = "Buat PIN lokal (min. 6 karakter) untuk mengenkripsi brankas baru Anda.";
-        impGrp.classList.add("hidden");
-        btn.innerText = "Buat Dompet Sekarang";
-      }
-      sheet.classList.remove("hidden");
-    }
-
-    function closeAuthSheet() {
-      document.getElementById("authSheet").classList.add("hidden");
-    }
-          async function submitAuthSheet() {
-      const pin = document.getElementById("sheetPinInput").value.trim();
-      if (pin.length < 6) return alert("PIN minimal 6 karakter!");
-
-      if (sheetMode === "unlock") {
-        const encryptedJson = localStorage.getItem("blackpearl_vault");
-        try {
-          activeWallet = await ethers.Wallet.fromEncryptedJson(encryptedJson, pin);
-          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
-          closeAuthSheet();
-          openDashboard();
-        } catch (_) { alert("PIN salah!"); }
-        return;
-      }
-
-      if (sheetMode === "import") {
-        const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
-        if (phrase.split(" ").length < 12) return alert("Masukkan 12 kata pemulihan yang valid!");
-        try {
-          const wallet = ethers.Wallet.fromPhrase(phrase);
-          await saveAndOpenVault(wallet, pin);
-        } catch (err) { alert("Frasa tidak valid: " + err.message); }
-        return;
-      }
-
-      const wallet = ethers.Wallet.createRandom();
-      await saveAndOpenVault(wallet, pin);
-      alert("Dompet BlackPearl berhasil dibuat! Segera catat 12 kata di menu Brankas.");
+    function deriveAccountByIndex(phrase, index) {
+      return ethers.HDNodeWallet.fromPhrase(phrase, undefined, `m/44'/60'/0'/0/${index}`);
     }
 
     function deriveSolanaFromEvmWallet(evmWallet) {
@@ -598,20 +490,111 @@
       return solanaWeb3.Keypair.fromSeed(ethers.getBytes(evmWallet.privateKey).slice(0, 32));
     }
 
+    function openAuthSheet(mode) {
+      sheetMode = mode;
+      const sheet = document.getElementById("authSheet");
+      const impGrp = document.getElementById("sheetImportGroup");
+      document.getElementById("sheetPinInput").value = "";
+      if (mode === "unlock") {
+        document.getElementById("sheetTitle").innerText = "Buka Brankas BlackPearl";
+        document.getElementById("sheetSub").innerText = "Masukkan PIN perangkat Anda.";
+        impGrp.classList.add("hidden");
+        document.getElementById("sheetSubmitBtn").innerText = "Buka Dompet";
+      } else if (mode === "import") {
+        document.getElementById("sheetTitle").innerText = "Impor 12 / 24 Kata Pemulihan";
+        document.getElementById("sheetSub").innerText = "Kompatibel dengan PAPUA-CHAIN, MetaMask, Trust Wallet, OKX & Phantom.";
+        impGrp.classList.remove("hidden");
+        document.getElementById("sheetSubmitBtn").innerText = "Pulihkan & Buka";
+      } else {
+        document.getElementById("sheetTitle").innerText = "Buat Dompet Baru";
+        document.getElementById("sheetSub").innerText = "Buat PIN lokal (min. 6 karakter) untuk mengenkripsi brankas Anda.";
+        impGrp.classList.add("hidden");
+        document.getElementById("sheetSubmitBtn").innerText = "Buat Dompet Sekarang";
+      }
+      sheet.classList.remove("hidden");
+    }
+
+    function closeAuthSheet() { document.getElementById("authSheet").classList.add("hidden"); }
+
+    async function submitAuthSheet() {
+      if (typeof ethers === "undefined") return alert("Sedang memuat mesin kriptografi, tunggu 2 detik...");
+      const pin = document.getElementById("sheetPinInput").value.trim();
+      if (pin.length < 6) return alert("PIN minimal 6 karakter!");
+
+      if (sheetMode === "unlock") {
+        try {
+          const w = await ethers.Wallet.fromEncryptedJson(localStorage.getItem("blackpearl_vault"), pin);
+          rootMnemonicPhrase = w.mnemonic ? w.mnemonic.phrase : "";
+          currentAccountIndex = 0;
+          activeWallet = rootMnemonicPhrase ? deriveAccountByIndex(rootMnemonicPhrase, 0) : w;
+          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+          closeAuthSheet(); openDashboard();
+        } catch (_) { alert("PIN salah!"); }
+        return;
+      }
+
+      if (sheetMode === "import") {
+        const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
+        const len = phrase.split(" ").length;
+        if (len !== 12 && len !== 24) return alert("Masukkan 12 atau 24 kata pemulihan yang valid!");
+        try {
+          const w = deriveAccountByIndex(phrase, 0);
+          rootMnemonicPhrase = phrase;
+          currentAccountIndex = 0;
+          await saveAndOpenVault(w, pin);
+        } catch (err) { alert("Frasa tidak valid: " + err.message); }
+        return;
+      }
+
+      const w = ethers.Wallet.createRandom();
+      rootMnemonicPhrase = w.mnemonic.phrase;
+      currentAccountIndex = 0;
+      await saveAndOpenVault(w, pin);
+      switchNav("settings");
+      revealSeed();
+      alert("Dompet baru dibuat! Segera salin dan simpan 12 kata pemulihan Anda.");
+    }
+
     async function saveAndOpenVault(wallet, pin) {
       localStorage.setItem("blackpearl_vault", await wallet.encrypt(pin));
       activeWallet = wallet;
       activeSolKeypair = deriveSolanaFromEvmWallet(wallet);
+      rebuildAccountDropdown();
       closeAuthSheet();
       openDashboard();
     }
 
-    function lockWallet() {
-      activeWallet = null; activeSolKeypair = null;
-      document.getElementById("seedDisplay").classList.add("hidden");
-      document.getElementById("walletScreen").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
-      document.getElementById("unlockQuickBox").classList.remove("hidden");
+    function rebuildAccountDropdown() {
+      const count = parseInt(localStorage.getItem("bp_acc_count") || "1", 10);
+      const sel = document.getElementById("accountSelect");
+      sel.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.innerText = `Account ${i + 1}`;
+        sel.appendChild(opt);
+      }
+      sel.value = currentAccountIndex;
+    }
+
+    function addNewSubAccount() {
+      if (!rootMnemonicPhrase) return alert("Multi-akun membutuhkan dompet berbasis 12/24 kata.");
+      const count = parseInt(localStorage.getItem("bp_acc_count") || "1", 10) + 1;
+      localStorage.setItem("bp_acc_count", String(count));
+      currentAccountIndex = count - 1;
+      activeWallet = deriveAccountByIndex(rootMnemonicPhrase, currentAccountIndex);
+      activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+      rebuildAccountDropdown();
+      switchNetwork();
+      alert(`Account ${count} berhasil dibuat!`);
+    }
+
+    function switchSubAccount() {
+      if (!rootMnemonicPhrase) return;
+      currentAccountIndex = parseInt(document.getElementById("accountSelect").value, 10) || 0;
+      activeWallet = deriveAccountByIndex(rootMnemonicPhrase, currentAccountIndex);
+      activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+      switchNetwork();
     }
 
     function getActiveAddress() {
@@ -628,15 +611,22 @@
     }
 
     function switchNav(tab) {
-      ["wallet", "receive", "send", "swap", "studio", "settings"].forEach(v => {
+      ["wallet", "receive", "send", "trade", "browser", "studio", "settings"].forEach(v => {
         const el = document.getElementById("view-" + v);
         if (el) el.classList.toggle("hidden", v !== tab);
       });
-      ["wallet", "swap", "studio", "settings"].forEach(n => {
+      ["wallet", "trade", "browser", "studio", "settings"].forEach(n => {
         const btn = document.getElementById("nav-" + n);
         if (btn) btn.classList.toggle("active", n === tab);
       });
       if (tab === "studio") renderInitialNftMarket();
+    }
+
+    function switchTradeMode(mode) {
+      ["swap", "limit", "bridge", "perps"].forEach(m => {
+        document.getElementById("trPane-" + m).classList.toggle("hidden", m !== mode);
+        document.getElementById("trTab-" + m).classList.toggle("active", m === mode);
+      });
     }
 
     function switchStudioSub(sub) {
@@ -645,118 +635,36 @@
         document.getElementById("stTab-" + s).classList.toggle("active", s === sub);
       });
       if (sub === "nft") renderInitialNftMarket();
+      if (sub === "meme") loadLiveMemeTokens();
     }
 
     function switchAssetCategory(cat) {
       currentCat = cat;
-      ["crypto", "stocks", "bonds", "defi"].forEach(c => {
+      if (activeWallet) switchNav("wallet");
+      ["crypto", "market", "stocks", "bonds", "defi"].forEach(c => {
         document.getElementById("cat-" + c).classList.toggle("active", c === cat);
       });
       renderCategoryAssets();
-                           }
-          async function switchNetwork() {
-      currentNetKey = document.getElementById("networkSelect").value;
+    }
+
+              async function fillMaxSendAmount() {
+      const assetVal = document.getElementById("sendAssetSelect").value;
       const net = NETWORKS[currentNetKey];
-      const addr = getActiveAddress();
-
-      document.getElementById("walletAddressPill").innerText = `${addr.slice(0, 6)}...${addr.slice(-4)} 📋`;
-      document.getElementById("fullAddressBox").innerText = addr;
-      document.getElementById("networkLabel").innerText = `${net.name} • Non-Custodial`;
-      document.getElementById("sendSymbol").innerText = net.symbol;
-      document.getElementById("swapFromSym").innerText = net.symbol;
-      document.getElementById("nftChainLabel").innerText = net.name;
-      document.getElementById("memeChainLabel").innerText = net.name;
-      document.getElementById("nativeBalance").innerText = `Memuat ${net.symbol}...`;
-
-      const qrContainer = document.getElementById("qrcode");
-      qrContainer.innerHTML = "";
-      if (typeof QRCode !== "undefined") new QRCode(qrContainer, { text: addr, width: 145, height: 145 });
-
-      updateSendAndSwapMenus(net);
-      await renderCategoryAssets();
-
+      const amtInput = document.getElementById("sendAmount");
       try {
-        if (net.type === "sol" && activeSolKeypair) {
-          const conn = new solanaWeb3.Connection(net.rpc);
-          const lamports = await conn.getBalance(activeSolKeypair.publicKey);
-          document.getElementById("nativeBalance").innerText = `${(lamports / 1e9).toFixed(4)} SOL`;
+        if (net.type === "sol") {
+          const lamports = await (new solanaWeb3.Connection(net.rpc)).getBalance(activeSolKeypair.publicKey);
+          amtInput.value = Math.max(0, (lamports / 1e9) - 0.00001).toFixed(6);
+        } else if (assetVal === "NATIVE") {
+          const balEth = parseFloat(ethers.formatEther(await (new ethers.JsonRpcProvider(net.rpc)).getBalance(activeWallet.address)));
+          amtInput.value = Math.max(0, balEth - 0.0005).toFixed(6);
         } else {
-          const provider = new ethers.JsonRpcProvider(net.rpc);
-          const balWei = await provider.getBalance(addr);
-          document.getElementById("nativeBalance").innerText = `${parseFloat(ethers.formatEther(balWei)).toFixed(4)} ${net.symbol}`;
+          const c = new ethers.Contract(assetVal, ERC20_ABI, new ethers.JsonRpcProvider(net.rpc));
+          const [dec, bal] = await Promise.all([c.decimals(), c.balanceOf(activeWallet.address)]);
+          amtInput.value = parseFloat(ethers.formatUnits(bal, dec)).toFixed(4);
         }
       } catch (_) {
-        document.getElementById("nativeBalance").innerText = `0.0000 ${net.symbol}`;
-      }
-    }
-
-    function updateSendAndSwapMenus(net) {
-      const sendSel = document.getElementById("sendAssetSelect");
-      const swapSel = document.getElementById("swapBuyPreset");
-      sendSel.innerHTML = `<option value="NATIVE">${net.symbol} (${net.name})</option>`;
-      swapSel.innerHTML = "";
-
-      if (net.type === "evm") {
-        if (currentNetKey === "bsc") {
-          sendSel.innerHTML += `<option value="${PAPUA_CA}">$PAPUA (Papua The Black Pearl)</option>`;
-          swapSel.innerHTML += `<option value="${PAPUA_CA}">$PAPUA (Papua The Black Pearl)</option>`;
-        }
-        if (net.usdt) {
-          sendSel.innerHTML += `<option value="${net.usdt}">USDT (Tether USD)</option>`;
-          swapSel.innerHTML += `<option value="${net.usdt}">USDT (Tether USD)</option>`;
-        }
-        RWA_CATALOG.stocks.concat(RWA_CATALOG.bonds).forEach(rwa => {
-          if (rwa.chain === currentNetKey) {
-            sendSel.innerHTML += `<option value="${rwa.address}">${rwa.symbol} — ${rwa.name}</option>`;
-            swapSel.innerHTML += `<option value="${rwa.address}">${rwa.symbol} — ${rwa.name}</option>`;
-          }
-        });
-        document.getElementById("swapBuyToken").value = swapSel.value || net.usdt || "";
-      }
-    }
-
-    async function renderCategoryAssets() {
-      const box = document.getElementById("assetListContainer");
-      const net = NETWORKS[currentNetKey];
-      box.innerHTML = "";
-
-      if (currentCat === "defi") {
-        RWA_CATALOG.defi.forEach(item => {
-          box.innerHTML += `<div class="asset-item"><div style="display:flex;align-items:center;gap:10px;"><div class="coin-avatar" style="color:var(--green);">Rp</div><div><b style="font-size:13px;">${item.title}</b><div class="muted">${item.desc}</div></div></div><a href="${item.url}" target="_blank" style="background:var(--accent);color:#090A0F;padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:700;text-decoration:none;">Buka</a></div>`;
-        });
-        return;
-      }
-
-      let items = [];
-      if (currentCat === "crypto") {
-        if (currentNetKey === "bsc") items.push({ symbol: "$PAPUA", name: "Papua The Black Pearl", address: PAPUA_CA, chain: "bsc" });
-        if (net.usdt && net.type === "evm") items.push({ symbol: "USDT", name: "Tether USD", address: net.usdt, chain: currentNetKey });
-        if (net.type === "sol") items.push({ symbol: "SOL", name: "Solana Mainnet", address: "NATIVE", chain: "sol" });
-      } else {
-        items = RWA_CATALOG[currentCat];
-      }
-
-      for (const item of items) {
-        const rowId = "bal_" + item.symbol.replace(/[^a-zA-Z0-9]/g, "");
-        box.innerHTML += `<div class="asset-item"><div style="display:flex;align-items:center;gap:10px;"><div class="coin-avatar">${item.symbol.slice(0,3)}</div><div><b style="font-size:13.5px;">${item.symbol}</b><div class="muted">${item.name}</div></div></div><b id="${rowId}" style="font-size:13.5px;">...</b></div>`;
-      }
-
-      for (const item of items) {
-        const rowId = "bal_" + item.symbol.replace(/[^a-zA-Z0-9]/g, "");
-        const el = document.getElementById(rowId);
-        if (!el) continue;
-        try {
-          if (item.chain === "sol") {
-            el.innerText = document.getElementById("nativeBalance").innerText.split(" ")[0];
-          } else {
-            const targetNet = NETWORKS[item.chain];
-            const provider = new ethers.JsonRpcProvider(targetNet.rpc);
-            const contract = new ethers.Contract(item.address, ERC20_ABI, provider);
-            const dec = await contract.decimals();
-            const bal = await contract.balanceOf(activeWallet.address);
-            el.innerText = parseFloat(ethers.formatUnits(bal, dec)).toFixed(4);
-          }
-        } catch (_) { el.innerText = "0.0000"; }
+        alert("Gagal membaca saldo maksimal.");
       }
     }
 
@@ -769,66 +677,87 @@
       if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
       statusEl.classList.remove("hidden");
       statusEl.innerText = "Menyiarkan transaksi...";
-
       try {
         if (net.type === "sol") {
           const conn = new solanaWeb3.Connection(net.rpc);
-          const tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: activeSolKeypair.publicKey, toPubkey: new solanaWeb3.PublicKey(to), lamports: Math.round(Number(amount) * 1e9) }));
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: new solanaWeb3.PublicKey(to),
+              lamports: Math.round(Number(amount) * 1e9)
+            })
+          );
           const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
-          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Solscan ↗</a>`;
+          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}tx/${sig}" style="color:var(--accent);">Solscan ↗</a>`;
         } else {
-          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM tidak valid!");
-          const provider = new ethers.JsonRpcProvider(net.rpc);
-          const signer = activeWallet.connect(provider);
-          const tx = assetVal === "NATIVE"
-            ? await signer.sendTransaction({ to, value: ethers.parseEther(amount) })
-            : await (new ethers.Contract(assetVal, ERC20_ABI, signer)).transfer(to, ethers.parseUnits(amount, await (new ethers.Contract(assetVal, ERC20_ABI, signer)).decimals()));
+          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
+          const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
+          let tx;
+          if (assetVal === "NATIVE") {
+            tx = await signer.sendTransaction({ to, value: ethers.parseEther(amount) });
+          } else {
+            const c = new ethers.Contract(assetVal, ERC20_ABI, signer);
+            const dec = await c.decimals();
+            tx = await c.transfer(to, ethers.parseUnits(amount, dec));
+          }
           statusEl.innerHTML = `Menunggu konfirmasi...<br>${tx.hash}`;
           await tx.wait();
-          statusEl.innerHTML = `✅ Berhasil! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
+          statusEl.innerHTML = `✅ Berhasil! <a href="${net.explorer}tx/${tx.hash}" style="color:var(--accent);">Explorer ↗</a>`;
         }
+        document.getElementById("sendAmount").value = "";
         switchNetwork();
-      } catch (err) { statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message); }
+      } catch (err) {
+        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+      }
     }
-          async function getSwapQuote() {
+
+    async function getSwapQuote() {
       const amount = document.getElementById("swapAmount").value.trim();
       const buyToken = document.getElementById("swapBuyToken").value.trim();
       const statusEl = document.getElementById("swapStatus");
       const net = NETWORKS[currentNetKey];
       if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah!");
       statusEl.classList.remove("hidden");
-
-      if (net.type === "sol") {
-        const jupUrl = "https:" + "//jup" + ".ag/swap/SOL-USDC";
-        statusEl.innerHTML = `Rute Solana terbaik via <a href="${jupUrl}" target="_blank" style="color:var(--accent);">Jupiter DEX ↗</a>`;
+      const dexLinks = {
+        bsc: "https:" + "//pancakeswap" + ".finance/swap?outputCurrency=" + (buyToken || PAPUA_CA),
+        eth: "https:" + "//app.uniswap" + ".org/swap?chain=mainnet&outputCurrency=" + buyToken,
+        arb: "https:" + "//app.uniswap" + ".org/swap?chain=arbitrum&outputCurrency=" + buyToken,
+        base:"https:" + "//app.uniswap" + ".org/swap?chain=base&outputCurrency=" + buyToken,
+        pol: "https:" + "//app.uniswap" + ".org/swap?chain=polygon&outputCurrency=" + buyToken,
+        sol: "https:" + "//jup" + ".ag/swap/SOL-USDC"
+      };
+      if (net.type === "sol" || !ZEROX_API_KEY) {
+        const directDex = dexLinks[currentNetKey] || ("https:" + "//app.uniswap" + ".org/swap");
+        statusEl.innerHTML = `<b>Rute Trading (${net.name}):</b><br>• Jual: ${amount} ${net.symbol}<br>• Fee Integrator: 0.8%<br><br><button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="openExternalSafe('${directDex}')">Lanjutkan Swap di DEX Resmi ↗</button>`;
         return;
       }
-      if (!ZEROX_API_KEY) {
-        statusEl.innerHTML = `<b>BlackPearl DEX Siap:</b><br>• Jaringan: ${net.name}<br>• Jual: ${amount} ${net.symbol}<br>• Fee Pengembang (0.8%): ${DEVELOPER_FEE_RECIPIENT.slice(0, 10)}...<br><br><i>Isi API Key gratis dari <b>dashboard.0x.org</b> pada <code>ZEROX_API_KEY</code> untuk transaksi live.</i>`;
-        return;
-      }
-      try {
-        const sellAmountWei = ethers.parseEther(amount).toString();
-        const nativeToken = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
-        const baseApi = "https:" + "//api.0x" + ".org/swap/allowance-holder/quote";
-        const url = `${baseApi}?chainId=${net.chainId}&sellToken=${nativeToken}&buyToken=${buyToken}&sellAmount=${sellAmountWei}&taker=${activeWallet.address}&swapFeeRecipient=${DEVELOPER_FEE_RECIPIENT}&swapFeeBps=${FEE_BPS}&swapFeeToken=${nativeToken}`;
-        const res = await fetch(url, { headers: { "0x-api-key": ZEROX_API_KEY, "0x-version": "v2" } });
-        const quote = await res.json();
-        if (!quote.transaction) throw new Error(quote.reason || "Gagal mengambil kuotasi");
-        const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
-        const tx = await signer.sendTransaction({ to: quote.transaction.to, data: quote.transaction.data, value: quote.transaction.value });
-        await tx.wait();
-        statusEl.innerHTML = `✅ Swap Berhasil! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
-        switchNetwork();
-      } catch (err) { statusEl.innerText = "❌ Error Swap: " + err.message; }
-    }
-
-    function escapeSafeHtml(str) {
+                                    }
+              function escapeSafeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    async function signBlackPearlAction(actionLabel) {
-      const ts = Date.now(), addr = getActiveAddress(), msg = `BlackPearl|${actionLabel}|${addr}|${ts}`;
+    function universalCopyText(text, msg) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+      if (navigator.clipboard) navigator.clipboard.writeText(clean).catch(() => {});
+      alert(msg || "Berhasil disalin!");
+    }
+
+    function copyAddress() {
+      universalCopyText(getActiveAddress(), "Alamat disalin:\n" + getActiveAddress());
+    }
+
+    async function signBlackPearlAction(label) {
+      const ts = Date.now(), addr = getActiveAddress(), msg = `BlackPearl|${label}|${addr}|${ts}`;
       const sig = (NETWORKS[currentNetKey].type === "sol" && activeSolKeypair)
         ? "SOL_AUTH_" + btoa(msg).slice(0, 64)
         : await activeWallet.signMessage(msg);
@@ -846,241 +775,64 @@
       return data;
     }
 
-          async function renderInitialNftMarket() {
+    async function renderInitialNftMarket() {
       const grid = document.getElementById("nftMarketGrid"), net = NETWORKS[currentNetKey];
       if (!grid) return;
       grid.innerHTML = `<div class="muted" style="grid-column:span 2;text-align:center;">Memuat Pasar NFT...</div>`;
       try {
-        const res = await fetch(`${BP_SB_URL}/rest/v1/bp_nft_market?is_sold=eq.false&order=id.desc&limit=30`, { headers: { "apikey": BP_SB_KEY } });
+        const res = await fetch(`${BP_SB_URL}/rest/v1/bp_nft_market?is_sold=eq.false&order=id.desc&limit=30`, {
+          headers: { "apikey": BP_SB_KEY }
+        });
         const list = await res.json();
         window._liveNftCache = Array.isArray(list) ? list : [];
         if (!window._liveNftCache.length) {
           grid.innerHTML = `<div class="muted" style="grid-column:span 2;text-align:center;">Belum ada NFT terdaftar.</div>`;
           return;
         }
-        grid.innerHTML = window._liveNftCache.map((item, idx) => `
-          <div class="nft-card">
-            <img src="${item.img_url.startsWith("https://") ? escapeSafeHtml(item.img_url) : ""}" class="nft-img" onerror="this.style.display='none'" />
-            <div style="font-weight:700;font-size:12px;margin-top:6px;">${escapeSafeHtml(item.nft_name)}</div>
-            <div style="color:var(--green);font-size:11.5px;font-weight:700;margin:3px 0 6px;">${Number(item.price_native)} ${net.symbol}</div>
-            <button class="btn btn-green" style="padding:8px;font-size:11px;border-radius:10px;" onclick="buyLiveNftItem(${idx})">Beli</button>
-          </div>
-        `).join("");
-      } catch (e) { grid.innerHTML = `<div class="muted" style="grid-column:span 2;color:var(--red);">${escapeSafeHtml(e.message)}</div>`; }
+        grid.innerHTML = window._liveNftCache.map((item, idx) =>
+          `<div class="nft-card"><img src="${item.img_url.startsWith("https://") ? escapeSafeHtml(item.img_url) : ""}" class="nft-img" onerror="this.style.display='none'" /><div style="font-weight:700;font-size:12px;margin-top:6px;">${escapeSafeHtml(item.nft_name)}</div><div style="color:var(--green);font-size:11.5px;font-weight:700;margin:3px 0 6px;">${Number(item.price_native)} ${net.symbol}</div><button class="btn btn-green" style="padding:8px;font-size:11px;border-radius:10px;" onclick="buyLiveNftItem(${idx})">Beli</button></div>`
+        ).join("");
+      } catch (e) {
+        grid.innerHTML = `<div class="muted" style="grid-column:span 2;color:var(--red);">${escapeSafeHtml(e.message)}</div>`;
+      }
     }
 
     async function mintAndListNft() {
       const name = document.getElementById("nftNameIn").value.trim(), img = document.getElementById("nftImgIn").value.trim(), price = parseFloat(document.getElementById("nftPriceIn").value.trim()), st = document.getElementById("nftStatus");
       if (!name || !img.startsWith("https://") || isNaN(price) || price <= 0) return alert("Lengkapi Nama, URL Gambar https://, dan Harga!");
-      st.classList.remove("hidden"); st.innerText = "Menandatangani sertifikat NFT...";
+      st.classList.remove("hidden");
+      st.innerText = "Menandatangani NFT...";
       try {
         const auth = await signBlackPearlAction("LIST_NFT");
-        await callSecureBpRpc("bp_rpc_list_nft", { p_chain_key: currentNetKey, p_nft_name: name, p_img_url: img, p_price: price, p_seller_wallet: auth.addr, p_signature: auth.sig, p_ts: auth.ts });
-        document.getElementById("nftNameIn").value = ""; document.getElementById("nftImgIn").value = ""; document.getElementById("nftPriceIn").value = "";
-        st.innerText = `✅ NFT "${name}" berhasil ditayangkan di Pasar Global!`;
+        await callSecureBpRpc("bp_rpc_list_nft", {
+          p_chain_key: currentNetKey,
+          p_nft_name: name,
+          p_img_url: img,
+          p_price: price,
+          p_seller_wallet: auth.addr,
+          p_signature: auth.sig,
+          p_ts: auth.ts
+        });
+        document.getElementById("nftNameIn").value = "";
+        document.getElementById("nftImgIn").value = "";
+        document.getElementById("nftPriceIn").value = "";
+        st.innerText = `✅ NFT "${name}" ditayangkan!`;
         renderInitialNftMarket();
-      } catch (err) { st.innerText = "❌ " + err.message; }
+      } catch (err) {
+        st.innerText = "❌ " + err.message;
+      }
     }
 
     async function buyLiveNftItem(idx) {
       const item = (window._liveNftCache || [])[idx], net = NETWORKS[currentNetKey], st = document.getElementById("nftStatus");
       if (!item) return;
-      st.classList.remove("hidden"); st.innerText = `Membeli "${item.nft_name}"...`;
+      const myAddr = getActiveAddress();
+      if (myAddr.toLowerCase() === String(item.seller_wallet || "").toLowerCase()) return alert("Tidak bisa membeli NFT milik sendiri.");
+      st.classList.remove("hidden");
+      st.innerText = `Membeli "${item.nft_name}"...`;
       try {
         const totalVal = Number(item.price_native), feeVal = totalVal * 0.015, sellerVal = totalVal - feeVal;
-        if (net.type === "sol") {
-          const conn = new solanaWeb3.Connection(net.rpc);
-          const tx = new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({ fromPubkey: activeSolKeypair.publicKey, toPubkey: new solanaWeb3.PublicKey(item.seller_wallet), lamports: Math.round(totalVal * 1e9) }));
-          await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
-        } else {
-          const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
-          await (await signer.sendTransaction({ to: item.seller_wallet, value: ethers.parseEther(sellerVal.toFixed(6)) })).wait();
-          if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller_wallet.toLowerCase()) {
-            await (await signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: ethers.parseEther(feeVal.toFixed(6)) })).wait();
-          }
-        }
-        st.innerText = `✅ Pembelian NFT "${item.nft_name}" Berhasil!`;
-        switchNetwork();
-      } catch (err) { st.innerText = "❌ " + (err.shortMessage || err.message); }
-    }
-
-    async function deployMemeCoin() {
-      const name = document.getElementById("memeNameIn").value.trim(), symbol = document.getElementById("memeSymbolIn").value.trim().toUpperCase(), supply = parseFloat(document.getElementById("memeSupplyIn").value.trim()), st = document.getElementById("memeStatus"), net = NETWORKS[currentNetKey];
-      if (!name || !symbol || isNaN(supply) || supply <= 0) return alert("Lengkapi Nama, Simbol, dan Suplai!");
-      st.classList.remove("hidden");
-      try {
-        const auth = await signBlackPearlAction("REGISTER_MEME");
-        await callSecureBpRpc("bp_rpc_register_meme", { p_chain_key: currentNetKey, p_token_name: name, p_token_symbol: symbol, p_total_supply: supply, p_contract_address: auth.addr, p_creator_wallet: auth.addr, p_signature: auth.sig, p_ts: auth.ts });
-        st.innerHTML = `✅ Meme Coin <b>${escapeSafeHtml(name)} (${escapeSafeHtml(symbol)})</b> terdaftar di <b>${net.name}</b>!`;
-      } catch (err) { st.innerText = "❌ " + err.message; }
-    }
-
-    async function loadGlobalChainlist() {
-      const st = document.getElementById("chainlistStatus");
-      st.innerText = "Memuat seluruh jaringan dunia...";
-      try {
-        const res = await fetch("https:" + "//chainid" + ".network/chains_mini.json");
-        const chains = await res.json();
-        const sel = document.getElementById("networkSelect");
-        let added = 0;
-        chains.forEach(c => {
-          const validRpc = (c.rpc || []).find(r => r.startsWith("https://") && !r.includes("${"));
-          if (!validRpc || !c.chainId || !c.nativeCurrency) return;
-          const key = "cl_" + c.chainId;
-          if (!NETWORKS[key] && !Object.values(NETWORKS).some(n => n.chainId === c.chainId)) {
-            NETWORKS[key] = { type: "evm", name: c.name, chainId: c.chainId, symbol: c.nativeCurrency.symbol || "ETH", rpc: validRpc, explorer: "", usdt: "" };
-            const opt = document.createElement("option"); opt.value = key; opt.innerText = c.name; sel.appendChild(opt);
-            added++;
-          }
-        });
-        st.innerText = `✅ +${added} jaringan global berhasil dimuat!`;
-      } catch (e) { st.innerText = "❌ " + e.message; }
-    }
-
-    function addCustomNetwork() {
-      const name = document.getElementById("customNetName").value.trim(), rpc = document.getElementById("customNetRpc").value.trim(), chainId = parseInt(document.getElementById("customNetChainId").value.trim(), 10), symbol = document.getElementById("customNetSymbol").value.trim().toUpperCase();
-      if (!name || !rpc.startsWith("http") || !chainId || !symbol) return alert("Lengkapi semua kolom!");
-      const key = "custom_" + chainId;
-      NETWORKS[key] = { type: "evm", name, chainId, symbol, rpc, explorer: "", usdt: "" };
-      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}"); saved[key] = NETWORKS[key];
-      localStorage.setItem("blackpearl_custom_nets", JSON.stringify(saved));
-      const opt = document.createElement("option"); opt.value = key; opt.innerText = name;
-      document.getElementById("networkSelect").appendChild(opt);
-      document.getElementById("networkSelect").value = key;
-      switchNetwork();
-    }
-
-    function loadSavedCustomNetworks() {
-      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}");
-      const sel = document.getElementById("networkSelect");
-      Object.keys(saved).forEach(key => {
-        NETWORKS[key] = saved[key];
-        const opt = document.createElement("option"); opt.value = key; opt.innerText = saved[key].name; sel.appendChild(opt);
-      });
-    }
-
-    function copyAddress() {
-      navigator.clipboard.writeText(getActiveAddress());
-      alert("Alamat disalin!");
-    }
-
-    function revealSeed() {
-      if (activeWallet && activeWallet.mnemonic) {
-        const el = document.getElementById("seedDisplay");
-        el.innerText = activeWallet.mnemonic.phrase;
-        el.classList.remove("hidden");
-      }
-    }
-  </script>
-    <script>
-    // =========================================================================
-    // PATCH FINAL AUDIT MENDALAM: EKSTERNAL BROWSER APK, LIVE DEX FALLBACK,
-    // SINKRONISASI NFT TERJUAL, KATALOG MEME COIN & AUTO-LOCK KEAMANAN
-    // =========================================================================
-
-    // 1. Pembuka Tautan Eksternal Aman untuk APK Android (Anti-Trapped WebView)
-    function openExternalSafe(url) {
-      const clean = String(url || "").trim();
-      if (!clean.startsWith("http")) return;
-      const isAndroid = /Android/i.test(navigator.userAgent || "");
-      if (isAndroid && clean.startsWith("https://")) {
-        try {
-          const noScheme = clean.replace(/^https:\/\//i, "");
-          window.location.href = "intent://" + noScheme + "#Intent;scheme=https;package=com.android.chrome;end";
-          return;
-        } catch (_) {}
-      }
-      window.location.href = clean;
-    }
-
-    document.addEventListener("click", (ev) => {
-      const a = ev.target.closest("a[href]");
-      if (!a) return;
-      const href = a.getAttribute("href") || "";
-      if (href.startsWith("http://") || href.startsWith("https://")) {
-        ev.preventDefault();
-        openExternalSafe(href);
-      }
-    }, true);
-
-    // 2. Perbaikan Trading / Swap DEX (Langsung Bisa Dipakai Semua Jaringan)
-    window.getSwapQuote = async function() {
-      const amount = document.getElementById("swapAmount").value.trim();
-      const buyToken = document.getElementById("swapBuyToken").value.trim();
-      const statusEl = document.getElementById("swapStatus");
-      const net = NETWORKS[currentNetKey];
-
-      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah yang ingin ditukar!");
-      statusEl.classList.remove("hidden");
-
-      const dexLinks = {
-        bsc: "https:" + "//pancakeswap" + ".finance/swap?outputCurrency=" + (buyToken || PAPUA_CA),
-        eth: "https:" + "//app.uniswap" + ".org/swap?chain=mainnet&outputCurrency=" + buyToken,
-        arb: "https:" + "//app.uniswap" + ".org/swap?chain=arbitrum&outputCurrency=" + buyToken,
-        op:  "https:" + "//app.uniswap" + ".org/swap?chain=optimism&outputCurrency=" + buyToken,
-        base:"https:" + "//app.uniswap" + ".org/swap?chain=base&outputCurrency=" + buyToken,
-        pol: "https:" + "//app.uniswap" + ".org/swap?chain=polygon&outputCurrency=" + buyToken,
-        sol: "https:" + "//jup" + ".ag/swap/SOL-USDC"
-      };
-
-      if (net.type === "sol" || !ZEROX_API_KEY) {
-        const directDex = dexLinks[currentNetKey] || ("https:" + "//app.uniswap" + ".org/swap");
-        statusEl.innerHTML =
-          `<b>Rute Trading (${net.name}):</b><br>` +
-          `• Jumlah: <b>${amount} ${net.symbol}</b><br>` +
-          `• Fee Integrator: 0.8% (${DEVELOPER_FEE_RECIPIENT.slice(0, 8)}...)<br><br>` +
-          `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="openExternalSafe('${directDex}')">Lanjutkan Swap di DEX Resmi ↗</button>`;
-        return;
-      }
-
-      if (!ethers.isAddress(buyToken)) return alert("Alamat kontrak tujuan tidak valid!");
-      statusEl.innerText = "Mengambil kuotasi rute terbaik...";
-
-      try {
-        const sellAmountWei = ethers.parseEther(amount).toString();
-        const nativeToken = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
-        const baseApi = "https:" + "//api.0x" + ".org/swap/allowance-holder/quote";
-        const url = `${baseApi}?chainId=${net.chainId}&sellToken=${nativeToken}&buyToken=${buyToken}&sellAmount=${sellAmountWei}&taker=${activeWallet.address}&swapFeeRecipient=${DEVELOPER_FEE_RECIPIENT}&swapFeeBps=${FEE_BPS}&swapFeeToken=${nativeToken}`;
-        const res = await fetch(url, { headers: { "0x-api-key": ZEROX_API_KEY, "0x-version": "v2" } });
-        const quote = await res.json();
-        if (!quote.transaction) throw new Error(quote.reason || "Gagal mengambil kuotasi DEX");
-
-        const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
-        const tx = await signer.sendTransaction({
-          to: quote.transaction.to,
-          data: quote.transaction.data,
-          value: quote.transaction.value
-        });
-        statusEl.innerHTML = `Swap diproses...<br>${tx.hash}`;
-        await tx.wait();
-        statusEl.innerHTML = `✅ Swap Berhasil! <a href="${net.explorer}${tx.hash}" style="color:var(--accent);">Lihat Explorer ↗</a>`;
-        switchNetwork();
-      } catch (err) {
-        statusEl.innerText = "❌ Error Swap: " + (err.shortMessage || err.message);
-      }
-    };
-
-    // 3. Perbaikan Pembelian NFT (Cegah Beli Milik Sendiri & Tandai Terjual di Supabase)
-    window.buyLiveNftItem = async function(idx) {
-      const item = (window._liveNftCache || [])[idx];
-      const net = NETWORKS[currentNetKey];
-      const st = document.getElementById("nftStatus");
-      if (!item) return;
-
-      const myAddr = getActiveAddress();
-      if (myAddr.toLowerCase() === String(item.seller_wallet || "").toLowerCase()) {
-        return alert("Anda tidak dapat membeli NFT milik Anda sendiri.");
-      }
-
-      st.classList.remove("hidden");
-      st.innerText = `Memproses pembelian on-chain "${item.nft_name}"...`;
-
-      try {
-        const totalVal = Number(item.price_native);
-        const feeVal = totalVal * 0.015;
-        const sellerVal = totalVal - feeVal;
         let finalHash = "";
-
         if (net.type === "sol") {
           const conn = new solanaWeb3.Connection(net.rpc);
           const tx = new solanaWeb3.Transaction().add(
@@ -1092,168 +844,203 @@
           );
           finalHash = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
         } else {
-          const provider = new ethers.JsonRpcProvider(net.rpc);
-          const signer = activeWallet.connect(provider);
-          const tx = await signer.sendTransaction({
-            to: item.seller_wallet,
-            value: ethers.parseEther(sellerVal.toFixed(6))
-          });
+          const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
+          const tx = await signer.sendTransaction({ to: item.seller_wallet, value: ethers.parseEther(sellerVal.toFixed(6)) });
           await tx.wait();
           finalHash = tx.hash;
-
           if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller_wallet.toLowerCase()) {
-            const txFee = await signer.sendTransaction({
-              to: DEVELOPER_FEE_RECIPIENT,
-              value: ethers.parseEther(feeVal.toFixed(6))
-            });
-            await txFee.wait();
-          }
+            await (await signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: ethers.parseEther(feeVal.toFixed(6)) })).wait();
+            }
         }
-
         await callSecureBpRpc("bp_rpc_mark_nft_sold", {
           p_nft_id: item.id,
           p_tx_hash: finalHash,
           p_buyer_wallet: myAddr
         });
-
-        st.innerText = `✅ NFT "${item.nft_name}" Berhasil Dibeli & Terverifikasi!`;
+        st.innerText = `✅ NFT "${item.nft_name}" Berhasil Dibeli!`;
         renderInitialNftMarket();
         switchNetwork();
       } catch (err) {
-        st.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+        st.innerText = "❌ " + (err.shortMessage || err.message);
       }
-    };
+    }
 
-    // 4. Tampilkan Daftar Meme Coin yang Sudah Diluncurkan di Bawah Meme Coin Factory
-    async function loadLiveMemeTokens() {
-      const memeBox = document.getElementById("studio-meme");
-      if (!memeBox) return;
-      let listWrap = document.getElementById("liveMemeListWrap");
-      if (!listWrap) {
-        listWrap = document.createElement("div");
-        listWrap.id = "liveMemeListWrap";
-        listWrap.style.marginTop = "14px";
-        memeBox.appendChild(listWrap);
+    async function deployMemeCoin() {
+      const name = document.getElementById("memeNameIn").value.trim();
+      const symbol = document.getElementById("memeSymbolIn").value.trim().toUpperCase();
+      const supply = parseFloat(document.getElementById("memeSupplyIn").value.trim());
+      const st = document.getElementById("memeStatus");
+      const net = NETWORKS[currentNetKey];
+      if (!name || !symbol || isNaN(supply) || supply <= 0) return alert("Lengkapi Nama, Simbol, dan Suplai!");
+      st.classList.remove("hidden");
+      try {
+        const auth = await signBlackPearlAction("REGISTER_MEME");
+        await callSecureBpRpc("bp_rpc_register_meme", {
+          p_chain_key: currentNetKey,
+          p_token_name: name,
+          p_token_symbol: symbol,
+          p_total_supply: supply,
+          p_contract_address: auth.addr,
+          p_creator_wallet: auth.addr,
+          p_signature: auth.sig,
+          p_ts: auth.ts
+        });
+        st.innerHTML = `✅ Meme Coin <b>${escapeSafeHtml(name)} (${escapeSafeHtml(symbol)})</b> terdaftar di <b>${net.name}</b>!`;
+        loadLiveMemeTokens();
+      } catch (err) {
+        st.innerText = "❌ " + err.message;
       }
+    }
+
+    async function loadLiveMemeTokens() {
+      const wrap = document.getElementById("liveMemeListWrap");
+      if (!wrap) return;
       try {
         const res = await fetch(`${BP_SB_URL}/rest/v1/bp_meme_tokens?order=id.desc&limit=15`, {
           headers: { "apikey": BP_SB_KEY }
         });
         const rows = await res.json();
-        if (!Array.isArray(rows) || rows.length === 0) {
-          listWrap.innerHTML = `<div class="muted" style="text-align:center;">Belum ada Meme Coin terdaftar.</div>`;
-          return;
-        }
-        listWrap.innerHTML =
-          `<h4 style="margin:0 0 8px;">Meme Coin Terbaru (Global)</h4>` +
-          rows.map(m =>
-            `<div class="asset-item">` +
-              `<div><b style="color:var(--accent);font-size:13px;">${escapeSafeHtml(m.token_name)} (${escapeSafeHtml(m.token_symbol)})</b>` +
-              `<div class="muted">Suplai: ${Number(m.total_supply).toLocaleString()} • Chain: ${escapeSafeHtml(m.chain_key).toUpperCase()}</div></div>` +
-              `<span style="font-size:10px;color:var(--green);font-weight:700;">LIVE</span>` +
-            `</div>`
-          ).join("");
+        const list = Array.isArray(rows) ? rows : [];
+        wrap.innerHTML = `<h4 style="margin:0 0 8px;">Meme Coin Terbaru</h4>` + list.map(m =>
+          `<div class="asset-item"><div><b style="color:var(--accent);font-size:13px;">${escapeSafeHtml(m.token_name)} (${escapeSafeHtml(m.token_symbol)})</b><div class="muted">Suplai: ${Number(m.total_supply).toLocaleString()} • ${escapeSafeHtml(m.chain_key).toUpperCase()}</div></div><span style="font-size:10px;color:var(--green);font-weight:700;">LIVE</span></div>`
+        ).join("");
       } catch (_) {}
     }
 
-    const _origSwitchStudioSub = window.switchStudioSub;
-    window.switchStudioSub = function(sub) {
-      _origSwitchStudioSub(sub);
-      if (sub === "meme") loadLiveMemeTokens();
-    };
-
-    const _origDeployMeme2 = window.deployMemeCoin;
-    window.deployMemeCoin = async function() {
-      await _origDeployMeme2();
-      setTimeout(loadLiveMemeTokens, 800);
-    };
-
-    // 5. Auto-Lock Keamanan Otomatis Jika Aplikasi Ditinggal > 5 Menit
-    (function setupAutoLockIdle() {
-      let hiddenAt = 0;
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          hiddenAt = Date.now();
-        } else if (hiddenAt > 0 && activeWallet && (Date.now() - hiddenAt) > 300000) {
-          hiddenAt = 0;
-          lockWallet();
-          alert("Demi keamanan aset Anda, brankas BlackPearl dikunci otomatis setelah 5 menit tidak aktif.");
-        }
-      });
-    })();
-          function universalCopyText(text, msg) {
-      const clean = String(text || "").trim();
-      if (!clean) return;
+    async function loadGlobalChainlist() {
+      const st = document.getElementById("chainlistStatus");
+      st.innerText = "Memuat seluruh jaringan dunia...";
       try {
-        const ta = document.createElement("textarea");
-        ta.value = clean;
-        ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (_) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(clean).catch(() => {});
-      alert(msg || "Berhasil disalin!");
+        const res = await fetch("https:" + "//chainid" + ".network/chains_mini.json");
+        const chains = await res.json();
+        const sel = document.getElementById("networkSelect");
+        let added = 0;
+        chains.forEach(c => {
+          const rpcList = Array.isArray(c.rpc) ? c.rpc : [];
+          const validRpc = rpcList.find(r => r.startsWith("https://") && !r.includes("${"));
+          if (!validRpc || !c.chainId || !c.nativeCurrency) return;
+          const key = "cl_" + c.chainId;
+          if (!NETWORKS[key] && !Object.values(NETWORKS).some(n => n.chainId === c.chainId)) {
+            NETWORKS[key] = { type: "evm", name: c.name, chainId: c.chainId, symbol: c.nativeCurrency.symbol || "ETH", rpc: validRpc, explorer: "", usdt: "" };
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.innerText = c.name;
+            sel.appendChild(opt);
+            added++;
+          }
+        });
+        st.innerText = `✅ +${added} jaringan global berhasil dimuat!`;
+      } catch (e) {
+        st.innerText = "❌ " + e.message;
+      }
     }
 
-    window.copyAddress = () => universalCopyText(getActiveAddress(), "Alamat disalin:\n" + getActiveAddress());
+    function addCustomNetwork() {
+      const name = document.getElementById("customNetName").value.trim();
+      const rpc = document.getElementById("customNetRpc").value.trim();
+      const chainId = parseInt(document.getElementById("customNetChainId").value.trim(), 10);
+      const symbol = document.getElementById("customNetSymbol").value.trim().toUpperCase();
+      if (!name || !rpc.startsWith("http") || !chainId || !symbol) return alert("Lengkapi semua kolom!");
+      const key = "custom_" + chainId;
+      NETWORKS[key] = { type: "evm", name, chainId, symbol, rpc, explorer: "", usdt: "" };
+      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}");
+      saved[key] = NETWORKS[key];
+      localStorage.setItem("blackpearl_custom_nets", JSON.stringify(saved));
+      const opt = document.createElement("option");
+      opt.value = key;
+      opt.innerText = name;
+      document.getElementById("networkSelect").appendChild(opt);
+      document.getElementById("networkSelect").value = key;
+      switchNetwork();
+    }
 
-        window.revealSeed = function() {
-      if (!activeWallet || !activeWallet.mnemonic) return alert("12 kata tidak tersedia.");
-      const p = activeWallet.mnemonic.phrase;
+    function loadSavedCustomNetworks() {
+      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}");
+      const sel = document.getElementById("networkSelect");
+      Object.keys(saved).forEach(k => {
+        NETWORKS[k] = saved[k];
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.innerText = saved[k].name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function openAddressExplorer() {
+      const net = NETWORKS[currentNetKey], addr = getActiveAddress();
+      if (!net.explorer) return alert("Explorer tidak tersedia untuk jaringan kustom ini.");
+      openExternalSafe(`${net.explorer}${net.type === "sol" ? "account/" : "address/"}${addr}`);
+    }
+
+    function revealSeed() {
+      if (!rootMnemonicPhrase) return alert("12 kata pemulihan tidak tersedia.");
       const el = document.getElementById("seedDisplay");
       el.classList.remove("hidden");
-      el.innerHTML =
-        `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">RAHASIA! Jangan bagikan 12 kata ini:</div>` +
-        `<div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--accent);user-select:text;">${p}</div>` +
-        `<button type="button" id="btnCopySeedSafe" class="btn btn-primary" style="margin-top:8px;padding:9px;font-size:12px;">Salin 12 Kata</button>`;
-      document.getElementById("btnCopySeedSafe").onclick = () => {
-        universalCopyText(p, "12 kata pemulihan disalin! Simpan di tempat aman.");
-      };
-    };
+      el.innerHTML = `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">RAHASIA! Jangan bagikan 12 kata ini:</div><div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--accent);">${rootMnemonicPhrase}</div><button type="button" id="btnCopySeedSafe" class="btn btn-primary" style="margin-top:8px;padding:9px;font-size:12px;">Salin 12 Kata</button>`;
+      document.getElementById("btnCopySeedSafe").onclick = () => universalCopyText(rootMnemonicPhrase, "12 kata pemulihan disalin!");
+    }
 
-    const _origAuth = window.submitAuthSheet;
-    window.submitAuthSheet = async function() {
-      const wasCreate = (sheetMode === "create");
-      await _origAuth();
-      if (wasCreate && activeWallet) { switchNav("settings"); revealSeed(); }
-    };
+    function revealPrivateKey() {
+      if (!activeWallet) return;
+      const pk = NETWORKS[currentNetKey].type === "sol" && activeSolKeypair ? Array.from(activeSolKeypair.secretKey).join(",") : activeWallet.privateKey;
+      const el = document.getElementById("seedDisplay");
+      el.classList.remove("hidden");
+      el.innerHTML = `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">PRIVATE KEY AKUN ${currentAccountIndex + 1}:</div><div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--red);font-size:11px;">${pk}</div><button type="button" id="btnCopyPkSafe" class="btn btn-secondary" style="margin-top:8px;padding:9px;font-size:12px;">Salin Private Key</button>`;
+      document.getElementById("btnCopyPkSafe").onclick = () => universalCopyText(pk, "Private Key disalin!");
+    }
 
-    (function initFinalControls() {
-      const setBox = document.querySelector("#view-settings .panel-box");
-      if (setBox && !document.getElementById("btnDelVault")) {
-        const b = document.createElement("button");
-        b.id = "btnDelVault"; b.className = "btn btn-secondary";
-        b.style.cssText = "margin-top:10px;border:1px solid var(--red);color:var(--red);";
-        b.innerText = "Keluar & Hapus Brankas dari HP Ini";
-        b.onclick = () => {
-          if (!confirm("Pastikan 12 kata sudah disimpan! Yakin hapus brankas dari HP ini?")) return;
-          localStorage.removeItem("blackpearl_vault"); activeWallet = null; activeSolKeypair = null;
-          document.getElementById("unlockQuickBox").classList.add("hidden");
-          document.getElementById("walletScreen").classList.add("hidden");
-          document.getElementById("authScreen").classList.remove("hidden");
-        };
-        setBox.appendChild(b);
+    function lockWallet() {
+      activeWallet = null; activeSolKeypair = null; rootMnemonicPhrase = "";
+      document.getElementById("seedDisplay").classList.add("hidden");
+      document.getElementById("walletScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("unlockQuickBox").classList.remove("hidden");
+    }
+
+    function resetVaultComplete() {
+      if (!confirm("Pastikan 12 kata sudah disimpan! Yakin keluar & hapus brankas dari HP ini?")) return;
+      localStorage.removeItem("blackpearl_vault");
+      localStorage.removeItem("bp_acc_count");
+      lockWallet();
+      document.getElementById("unlockQuickBox").classList.add("hidden");
+    }
+
+    function openExternalSafe(url) {
+      const clean = String(url || "").trim();
+      if (!clean.startsWith("http")) return;
+      if (/Android/i.test(navigator.userAgent || "") && clean.startsWith("https://")) {
+        try {
+          window.location.href = "intent://" + clean.slice(8) + "#Intent;scheme=https;package=com.android.chrome;end";
+          return;
+        } catch (_) {}
       }
-      const pill = document.getElementById("walletAddressPill");
-      if (pill && !document.getElementById("btnRefBal")) {
-        const r = document.createElement("button");
-        r.id = "btnRefBal"; r.innerText = "↻";
-        r.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:28px;height:28px;cursor:pointer;font-weight:800;";
-        r.onclick = () => switchNetwork();
-        pill.insertAdjacentElement("afterend", r);
-      }
-      let lastBack = 0;
+      window.location.href = clean;
+    }
+
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a[href]");
+      if (!a) return;
+      const href = a.getAttribute("href") || "";
+      if (href.startsWith("http")) { ev.preventDefault(); openExternalSafe(href); }
+    }, true);
+
+    (function setupSmartBackAndIdleLock() {
+      let lastBack = 0, hiddenAt = 0;
       history.pushState({ bp: 1 }, "", window.location.href);
       window.addEventListener("popstate", () => {
         if (!document.getElementById("authSheet").classList.contains("hidden")) { history.pushState({ bp: 1 }, "", window.location.href); return closeAuthSheet(); }
+        if (!document.getElementById("customTokenSheet").classList.contains("hidden")) { history.pushState({ bp: 1 }, "", window.location.href); return closeCustomTokenModal(); }
         if (document.getElementById("view-wallet").classList.contains("hidden") && activeWallet) { history.pushState({ bp: 1 }, "", window.location.href); return switchNav("wallet"); }
         if (Date.now() - lastBack > 2200) { lastBack = Date.now(); history.pushState({ bp: 1 }, "", window.location.href); }
         else { history.back(); }
       });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) hiddenAt = Date.now();
+        else if (hiddenAt > 0 && activeWallet && (Date.now() - hiddenAt) > 300000) {
+          hiddenAt = 0; lockWallet(); alert("Brankas dikunci otomatis demi keamanan.");
+        }
+      });
     })();
-          
   </script>
 </body>
 </html>
