@@ -972,250 +972,212 @@
       }
     }
   </script>
-        <script>
-    // 1. Fungsi Salin Teks Universal (100% Jalan di Android WebView & Browser)
-    function universalCopyText(text, successMsg) {
-      const clean = String(text || "").trim();
-      if (!clean) return;
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = clean;
-        ta.setAttribute("readonly", "");
-        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, 99999);
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      } catch (_) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(clean).catch(() => {});
+    <script>
+    // =========================================================================
+    // PATCH FINAL AUDIT MENDALAM: EKSTERNAL BROWSER APK, LIVE DEX FALLBACK,
+    // SINKRONISASI NFT TERJUAL, KATALOG MEME COIN & AUTO-LOCK KEAMANAN
+    // =========================================================================
+
+    // 1. Pembuka Tautan Eksternal Aman untuk APK Android (Anti-Trapped WebView)
+    function openExternalSafe(url) {
+      const clean = String(url || "").trim();
+      if (!clean.startsWith("http")) return;
+      const isAndroid = /Android/i.test(navigator.userAgent || "");
+      if (isAndroid && clean.startsWith("https://")) {
+        try {
+          const noScheme = clean.replace(/^https:\/\//i, "");
+          window.location.href = "intent://" + noScheme + "#Intent;scheme=https;package=com.android.chrome;end";
+          return;
+        } catch (_) {}
       }
-      alert(successMsg || "Berhasil disalin ke clipboard!");
+      window.location.href = clean;
     }
 
-    window.copyAddress = function() {
-      universalCopyText(getActiveAddress(), "Alamat dompet berhasil disalin!\n" + getActiveAddress());
-    };
-
-    // 2. Pastikan Library Kriptografi Siap + Tampilkan 12 Phrase Otomatis Saat Daftar Baru
-    window.submitAuthSheet = async function() {
-      if (typeof ethers === "undefined") {
-        return alert("Sedang memuat mesin kriptografi blockchain, tunggu 2 detik lalu tekan Lanjutkan kembali.");
+    document.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a[href]");
+      if (!a) return;
+      const href = a.getAttribute("href") || "";
+      if (href.startsWith("http://") || href.startsWith("https://")) {
+        ev.preventDefault();
+        openExternalSafe(href);
       }
-      const pin = document.getElementById("sheetPinInput").value.trim();
-      if (pin.length < 6) return alert("PIN keamanan minimal 6 karakter!");
+    }, true);
 
-      if (sheetMode === "unlock") {
-        const encryptedJson = localStorage.getItem("blackpearl_vault");
-        try {
-          activeWallet = await ethers.Wallet.fromEncryptedJson(encryptedJson, pin);
-          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
-          closeAuthSheet();
-          openDashboard();
-        } catch (_) {
-          alert("PIN salah! Periksa kembali PIN perangkat Anda.");
-        }
-        return;
-      }
-
-      if (sheetMode === "import") {
-        const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
-        const words = phrase.split(" ");
-        if (words.length !== 12 && words.length !== 24) {
-          return alert("Frasa pemulihan harus terdiri dari 12 atau 24 kata yang valid!");
-        }
-        try {
-          const wallet = ethers.Wallet.fromPhrase(phrase);
-          await saveAndOpenVault(wallet, pin);
-        } catch (err) {
-          alert("12 kata pemulihan tidak valid: " + err.message);
-        }
-        return;
-      }
-
-      const wallet = ethers.Wallet.createRandom();
-      await saveAndOpenVault(wallet, pin);
-      switchNav("settings");
-      revealSeed();
-      alert("Dompet BlackPearl baru berhasil dibuat!\n\nPENTING: Segera salin dan simpan 12 kata pemulihan di layar ini. Jangan berikan kepada siapa pun.");
-    };
-
-    // 3. Perbaikan Tampilan 12 Phrase + Tombol Salin 12 Kata + Keluar/Ganti Akun
-    window.revealSeed = function() {
-      if (!activeWallet || !activeWallet.mnemonic) {
-        return alert("12 kata pemulihan tidak tersedia.");
-      }
-      const phrase = activeWallet.mnemonic.phrase;
-      const el = document.getElementById("seedDisplay");
-      el.classList.remove("hidden");
-      el.innerHTML =
-        `<div style="font-size:11px;color:var(--red);margin-bottom:6px;">RAHASIA! Siapa pun yang memiliki 12 kata ini dapat menguras aset Anda:</div>` +
-        `<div style="background:var(--bg);padding:10px;border-radius:8px;border:1px dashed var(--accent);line-height:1.6;user-select:text;">${phrase}</div>` +
-        `<button type="button" id="btnCopySeedNow" class="btn btn-primary" style="margin-top:8px;padding:10px;font-size:12px;">Salin 12 Kata Pemulihan</button>`;
-      document.getElementById("btnCopySeedNow").onclick = () => {
-        universalCopyText(phrase, "12 kata pemulihan berhasil disalin! Simpan di tempat offline yang aman.");
-      };
-    };
-
-    (function addLogoutAndResetVaultBtn() {
-      const setBox = document.querySelector("#view-settings .panel-box");
-      if (!setBox || document.getElementById("btnResetVaultFull")) return;
-      const rstBtn = document.createElement("button");
-      rstBtn.id = "btnResetVaultFull";
-      rstBtn.className = "btn btn-secondary";
-      rstBtn.style.cssText = "margin-top:10px;border:1px solid var(--red);color:var(--red);";
-      rstBtn.innerText = "Keluar & Hapus Brankas dari HP Ini";
-      rstBtn.onclick = () => {
-        if (!confirm("PERINGATAN KERAS!\n\nPastikan Anda SUDAH menyalin 12 kata pemulihan sebelum keluar.\nJika belum dicatat, aset di dompet ini tidak bisa dipulihkan lagi.\n\nYakin ingin keluar dan menghapus brankas dari HP ini?")) return;
-        localStorage.removeItem("blackpearl_vault");
-        activeWallet = null;
-        activeSolKeypair = null;
-        document.getElementById("unlockQuickBox").classList.add("hidden");
-        document.getElementById("walletScreen").classList.add("hidden");
-        document.getElementById("authScreen").classList.remove("hidden");
-      };
-      setBox.appendChild(rstBtn);
-    })();
-           // 4. Tombol MAX Saldo Otomatis (Menyisakan Gas Fee) di Halaman Kirim
-    (function addMaxSendHelper() {
-      const amtInput = document.getElementById("sendAmount");
-      if (!amtInput || document.getElementById("btnMaxSendAmt")) return;
-      const maxBtn = document.createElement("button");
-      maxBtn.id = "btnMaxSendAmt";
-      maxBtn.type = "button";
-      maxBtn.innerText = "Gunakan Saldo Maksimal (MAX)";
-      maxBtn.style.cssText = "background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;padding:0 0 10px;cursor:pointer;text-align:right;width:100%;display:block;";
-      maxBtn.onclick = async () => {
-        const assetVal = document.getElementById("sendAssetSelect").value;
-        const net = NETWORKS[currentNetKey];
-        try {
-          if (net.type === "sol") {
-            const conn = new solanaWeb3.Connection(net.rpc);
-            const lamports = await conn.getBalance(activeSolKeypair.publicKey);
-            const maxSol = Math.max(0, (lamports / 1e9) - 0.00001);
-            amtInput.value = maxSol > 0 ? maxSol.toFixed(6) : "0";
-          } else if (assetVal === "NATIVE") {
-            const provider = new ethers.JsonRpcProvider(net.rpc);
-            const balWei = await provider.getBalance(activeWallet.address);
-            const balEth = parseFloat(ethers.formatEther(balWei));
-            const safeMax = Math.max(0, balEth - 0.0005);
-            amtInput.value = safeMax > 0 ? safeMax.toFixed(6) : "0";
-          } else {
-            const provider = new ethers.JsonRpcProvider(net.rpc);
-            const contract = new ethers.Contract(assetVal, ERC20_ABI, provider);
-            const dec = await contract.decimals();
-            const bal = await contract.balanceOf(activeWallet.address);
-            amtInput.value = parseFloat(ethers.formatUnits(bal, dec)).toFixed(4);
-          }
-        } catch (_) {
-          alert("Gagal membaca saldo maksimal, periksa koneksi jaringan.");
-        }
-      };
-      amtInput.insertAdjacentElement("afterend", maxBtn);
-    })();
-
-    // 5. Kirim Aset Multi-Chain Aman (EVM + Token ERC20/BEP20 + RWA + Solana)
-    window.sendAssetOnChain = async function() {
-      const assetVal = document.getElementById("sendAssetSelect").value;
-      const to = document.getElementById("sendTo").value.trim();
-      const amount = document.getElementById("sendAmount").value.trim();
-      const statusEl = document.getElementById("sendStatus");
+    // 2. Perbaikan Trading / Swap DEX (Langsung Bisa Dipakai Semua Jaringan)
+    window.getSwapQuote = async function() {
+      const amount = document.getElementById("swapAmount").value.trim();
+      const buyToken = document.getElementById("swapBuyToken").value.trim();
+      const statusEl = document.getElementById("swapStatus");
       const net = NETWORKS[currentNetKey];
 
-      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
+      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah yang ingin ditukar!");
       statusEl.classList.remove("hidden");
-      statusEl.innerText = "Memvalidasi saldo & gas fee jaringan...";
+
+      const dexLinks = {
+        bsc: "https:" + "//pancakeswap" + ".finance/swap?outputCurrency=" + (buyToken || PAPUA_CA),
+        eth: "https:" + "//app.uniswap" + ".org/swap?chain=mainnet&outputCurrency=" + buyToken,
+        arb: "https:" + "//app.uniswap" + ".org/swap?chain=arbitrum&outputCurrency=" + buyToken,
+        op:  "https:" + "//app.uniswap" + ".org/swap?chain=optimism&outputCurrency=" + buyToken,
+        base:"https:" + "//app.uniswap" + ".org/swap?chain=base&outputCurrency=" + buyToken,
+        pol: "https:" + "//app.uniswap" + ".org/swap?chain=polygon&outputCurrency=" + buyToken,
+        sol: "https:" + "//jup" + ".ag/swap/SOL-USDC"
+      };
+
+      if (net.type === "sol" || !ZEROX_API_KEY) {
+        const directDex = dexLinks[currentNetKey] || ("https:" + "//app.uniswap" + ".org/swap");
+        statusEl.innerHTML =
+          `<b>Rute Trading (${net.name}):</b><br>` +
+          `• Jumlah: <b>${amount} ${net.symbol}</b><br>` +
+          `• Fee Integrator: 0.8% (${DEVELOPER_FEE_RECIPIENT.slice(0, 8)}...)<br><br>` +
+          `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="openExternalSafe('${directDex}')">Lanjutkan Swap di DEX Resmi ↗</button>`;
+        return;
+      }
+
+      if (!ethers.isAddress(buyToken)) return alert("Alamat kontrak tujuan tidak valid!");
+      statusEl.innerText = "Mengambil kuotasi rute terbaik...";
 
       try {
+        const sellAmountWei = ethers.parseEther(amount).toString();
+        const nativeToken = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+        const baseApi = "https:" + "//api.0x" + ".org/swap/allowance-holder/quote";
+        const url = `${baseApi}?chainId=${net.chainId}&sellToken=${nativeToken}&buyToken=${buyToken}&sellAmount=${sellAmountWei}&taker=${activeWallet.address}&swapFeeRecipient=${DEVELOPER_FEE_RECIPIENT}&swapFeeBps=${FEE_BPS}&swapFeeToken=${nativeToken}`;
+        const res = await fetch(url, { headers: { "0x-api-key": ZEROX_API_KEY, "0x-version": "v2" } });
+        const quote = await res.json();
+        if (!quote.transaction) throw new Error(quote.reason || "Gagal mengambil kuotasi DEX");
+
+        const signer = activeWallet.connect(new ethers.JsonRpcProvider(net.rpc));
+        const tx = await signer.sendTransaction({
+          to: quote.transaction.to,
+          data: quote.transaction.data,
+          value: quote.transaction.value
+        });
+        statusEl.innerHTML = `Swap diproses...<br>${tx.hash}`;
+        await tx.wait();
+        statusEl.innerHTML = `✅ Swap Berhasil! <a href="${net.explorer}${tx.hash}" style="color:var(--accent);">Lihat Explorer ↗</a>`;
+        switchNetwork();
+      } catch (err) {
+        statusEl.innerText = "❌ Error Swap: " + (err.shortMessage || err.message);
+      }
+    };
+
+    // 3. Perbaikan Pembelian NFT (Cegah Beli Milik Sendiri & Tandai Terjual di Supabase)
+    window.buyLiveNftItem = async function(idx) {
+      const item = (window._liveNftCache || [])[idx];
+      const net = NETWORKS[currentNetKey];
+      const st = document.getElementById("nftStatus");
+      if (!item) return;
+
+      const myAddr = getActiveAddress();
+      if (myAddr.toLowerCase() === String(item.seller_wallet || "").toLowerCase()) {
+        return alert("Anda tidak dapat membeli NFT milik Anda sendiri.");
+      }
+
+      st.classList.remove("hidden");
+      st.innerText = `Memproses pembelian on-chain "${item.nft_name}"...`;
+
+      try {
+        const totalVal = Number(item.price_native);
+        const feeVal = totalVal * 0.015;
+        const sellerVal = totalVal - feeVal;
+        let finalHash = "";
+
         if (net.type === "sol") {
-          if (typeof solanaWeb3 === "undefined") throw new Error("Modul Solana belum siap.");
           const conn = new solanaWeb3.Connection(net.rpc);
-          const toPub = new solanaWeb3.PublicKey(to);
           const tx = new solanaWeb3.Transaction().add(
             solanaWeb3.SystemProgram.transfer({
               fromPubkey: activeSolKeypair.publicKey,
-              toPubkey: toPub,
-              lamports: Math.round(Number(amount) * 1e9)
+              toPubkey: new solanaWeb3.PublicKey(item.seller_wallet),
+              lamports: Math.round(totalVal * 1e9)
             })
           );
-          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
-          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Solscan ↗</a>`;
+          finalHash = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
         } else {
-          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
           const provider = new ethers.JsonRpcProvider(net.rpc);
           const signer = activeWallet.connect(provider);
-          let tx;
-
-          if (assetVal === "NATIVE") {
-            tx = await signer.sendTransaction({ to: to, value: ethers.parseEther(amount) });
-          } else {
-            const contract = new ethers.Contract(assetVal, ERC20_ABI, signer);
-            const dec = await contract.decimals();
-            const parsedAmt = ethers.parseUnits(amount, dec);
-            tx = await contract.transfer(to, parsedAmt);
-          }
-
-          statusEl.innerHTML = `Menunggu konfirmasi jaringan...<br>${tx.hash}`;
+          const tx = await signer.sendTransaction({
+            to: item.seller_wallet,
+            value: ethers.parseEther(sellerVal.toFixed(6))
+          });
           await tx.wait();
-          statusEl.innerHTML = `✅ Berhasil Terkirim! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
+          finalHash = tx.hash;
+
+          if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller_wallet.toLowerCase()) {
+            const txFee = await signer.sendTransaction({
+              to: DEVELOPER_FEE_RECIPIENT,
+              value: ethers.parseEther(feeVal.toFixed(6))
+            });
+            await txFee.wait();
+          }
         }
-        document.getElementById("sendAmount").value = "";
+
+        await callSecureBpRpc("bp_rpc_mark_nft_sold", {
+          p_nft_id: item.id,
+          p_tx_hash: finalHash,
+          p_buyer_wallet: myAddr
+        });
+
+        st.innerText = `✅ NFT "${item.nft_name}" Berhasil Dibeli & Terverifikasi!`;
+        renderInitialNftMarket();
         switchNetwork();
       } catch (err) {
-        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+        st.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
       }
     };
 
-    // 6. Perbaiki Tombol "Beli / Fiat" & Tombol Refresh Saldo
-    const _origSwitchAssetCat = window.switchAssetCategory;
-    window.switchAssetCategory = function(cat) {
-      if (activeWallet) switchNav("wallet");
-      return _origSwitchAssetCat(cat);
+    // 4. Tampilkan Daftar Meme Coin yang Sudah Diluncurkan di Bawah Meme Coin Factory
+    async function loadLiveMemeTokens() {
+      const memeBox = document.getElementById("studio-meme");
+      if (!memeBox) return;
+      let listWrap = document.getElementById("liveMemeListWrap");
+      if (!listWrap) {
+        listWrap = document.createElement("div");
+        listWrap.id = "liveMemeListWrap";
+        listWrap.style.marginTop = "14px";
+        memeBox.appendChild(listWrap);
+      }
+      try {
+        const res = await fetch(`${BP_SB_URL}/rest/v1/bp_meme_tokens?order=id.desc&limit=15`, {
+          headers: { "apikey": BP_SB_KEY }
+        });
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          listWrap.innerHTML = `<div class="muted" style="text-align:center;">Belum ada Meme Coin terdaftar.</div>`;
+          return;
+        }
+        listWrap.innerHTML =
+          `<h4 style="margin:0 0 8px;">Meme Coin Terbaru (Global)</h4>` +
+          rows.map(m =>
+            `<div class="asset-item">` +
+              `<div><b style="color:var(--accent);font-size:13px;">${escapeSafeHtml(m.token_name)} (${escapeSafeHtml(m.token_symbol)})</b>` +
+              `<div class="muted">Suplai: ${Number(m.total_supply).toLocaleString()} • Chain: ${escapeSafeHtml(m.chain_key).toUpperCase()}</div></div>` +
+              `<span style="font-size:10px;color:var(--green);font-weight:700;">LIVE</span>` +
+            `</div>`
+          ).join("");
+      } catch (_) {}
+    }
+
+    const _origSwitchStudioSub = window.switchStudioSub;
+    window.switchStudioSub = function(sub) {
+      _origSwitchStudioSub(sub);
+      if (sub === "meme") loadLiveMemeTokens();
     };
 
-    (function addRefreshBtn() {
-      const pill = document.getElementById("walletAddressPill");
-      if (!pill || document.getElementById("btnRefreshBal")) return;
-      const refBtn = document.createElement("button");
-      refBtn.id = "btnRefreshBal";
-      refBtn.innerText = "↻";
-      refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:28px;height:28px;cursor:pointer;font-weight:800;";
-      refBtn.onclick = () => switchNetwork();
-      pill.insertAdjacentElement("afterend", refBtn);
-    })();
+    const _origDeployMeme2 = window.deployMemeCoin;
+    window.deployMemeCoin = async function() {
+      await _origDeployMeme2();
+      setTimeout(loadLiveMemeTokens, 800);
+    };
 
-    // 7. Pengaman Tombol Back Android (Kembali ke Beranda Dulu -> Tekan 2x untuk Keluar APK)
-    (function setupSmartBackExit() {
-      let lastBackPress = 0;
-      history.pushState({ bp: 1 }, "", window.location.href);
-      window.addEventListener("popstate", () => {
-        const sheet = document.getElementById("authSheet");
-        if (sheet && !sheet.classList.contains("hidden")) {
-          history.pushState({ bp: 1 }, "", window.location.href);
-          return closeAuthSheet();
-        }
-        const wView = document.getElementById("view-wallet");
-        if (wView && wView.classList.contains("hidden") && activeWallet) {
-          history.pushState({ bp: 1 }, "", window.location.href);
-          return switchNav("wallet");
-        }
-        const now = Date.now();
-        if (now - lastBackPress > 2200) {
-          lastBackPress = now;
-          history.pushState({ bp: 1 }, "", window.location.href);
-          let toast = document.getElementById("bpExitToast");
-          if (!toast) {
-            toast = document.createElement("div");
-            toast.id = "bpExitToast";
-            toast.style.cssText = "position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#1A1D28;color:#F5B800;border:1px solid rgba(245,184,0,0.4);padding:8px 16px;border-radius:99px;font-size:12px;font-weight:700;z-index:9999;";
-            toast.innerText = "Tekan kembali sekali lagi untuk keluar";
-            document.body.appendChild(toast);
-          }
-          toast.style.display = "block";
-          setTimeout(() => { if (toast) toast.style.display = "none"; }, 2000);
-        } else {
-          history.back();
+    // 5. Auto-Lock Keamanan Otomatis Jika Aplikasi Ditinggal > 5 Menit
+    (function setupAutoLockIdle() {
+      let hiddenAt = 0;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          hiddenAt = Date.now();
+        } else if (hiddenAt > 0 && activeWallet && (Date.now() - hiddenAt) > 300000) {
+          hiddenAt = 0;
+          lockWallet();
+          alert("Demi keamanan aset Anda, brankas BlackPearl dikunci otomatis setelah 5 menit tidak aktif.");
         }
       });
     })();
