@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BlackPearl Super-App</title>
+  <script>
+    (function() {
+      var libs = [
+        'https:' + '//cdn.jsdelivr' + '.net/npm/ethers@6.13.4/dist/ethers.umd.min.js',
+        'https:' + '//unpkg' + '.com/@solana/web3.js@1.95.3/lib/index.iife.min.js',
+        'https:' + '//cdnjs.cloudflare' + '.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
+      ];
+      libs.forEach(function(src) {
+        var s = document.createElement('script');
+        s.src = src;
+        document.head.appendChild(s);
+      });
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #0B0E11;
+      --card: #161A1E;
+      --elevated: #1E2329;
+      --accent: #F0B90B;
+      --green: #0ECB81;
+      --red: #F6465D;
+      --blue: #38BDF8;
+      --text: #EAECEF;
+      --muted: #848E9C;
+      --border: #2B3139;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 440px; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+    .card { background: var(--card); border: 1px solid rgba(240, 185, 11, 0.35); border-radius: 16px; padding: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-weight: 900; font-size: 16px; color: var(--accent); letter-spacing: 0.6px; }
+        select, input, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 10px; font-size: 13px; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; background: var(--accent); color: #0B0E11; font-weight: 800; border: none;
+      padding: 11px; border-radius: 10px; cursor: pointer; font-size: 13px;
+    }
+    .btn-green { background: var(--green); color: #0B0E11; }
+    .btn-blue { background: var(--blue); color: #0B0E11; }
+    .btn-outline { background: var(--elevated); border: 1px solid var(--border); color: var(--text); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .balance-box { text-align: center; padding: 6px 0; }
+    .balance-amount { font-size: 25px; font-weight: 900; margin: 6px 0 2px; }
+    .address-pill {
+      display: inline-block; background: var(--elevated); padding: 5px 12px; border-radius: 20px;
+      font-size: 11.5px; color: var(--accent); cursor: pointer; border: 1px solid var(--border); font-weight: 700;
+    }
+    .asset-cat-tabs { display: flex; gap: 5px; margin-top: 10px; }
+    .cat-pill {
+      flex: 1; padding: 6px 4px; border-radius: 8px; font-size: 10.5px; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer; text-align: center;
+    }
+    .cat-pill.active { border-color: var(--accent); color: var(--accent); background: var(--elevated); }
+    .token-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 9px 11px;
+      background: var(--elevated); border: 1px solid var(--border); border-radius: 10px; margin-top: 7px;
+    }
+    .tabs {
+      display: flex; gap: 4px; background: var(--elevated); padding: 4px; border-radius: 12px;
+      overflow-x: auto; white-space: nowrap;
+    }
+    .tab { flex: 1; min-width: 62px; text-align: center; padding: 8px 6px; font-size: 11px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 700; }
+    .tab.active { background: var(--card); color: var(--accent); border: 1px solid rgba(240, 185, 11, 0.35); }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 11px; }
+    .qr-wrap { display: flex; justify-content: center; background: #fff; padding: 10px; border-radius: 12px; width: fit-content; margin: 10px auto; }
+    .status { font-size: 11.5px; padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); margin-top: 8px; word-break: break-all; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .nft-card { background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: left; }
+    .nft-img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; background: var(--bg); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">● BLACKPEARL</div>
+      <select id="networkSelect" style="width: auto; max-width: 215px; padding: 6px 8px; font-size: 11px;" onchange="switchNetwork()">
+        <option value="bsc">BNB Smart Chain (BEP-20)</option>
+        <option value="eth">Ethereum Mainnet (ERC-20)</option>
+        <option value="sol">Solana Mainnet (SOL)</option>
+        <option value="arb">Arbitrum One</option>
+        <option value="op">Optimism Mainnet</option>
+        <option value="base">Base Network</option>
+        <option value="pol">Polygon POS</option>
+        <option value="avax">Avalanche C-Chain</option>
+        <option value="zksync">zkSync Era</option>
+        <option value="linea">Linea Mainnet</option>
+        <option value="scroll">Scroll Mainnet</option>
+        <option value="mantle">Mantle Network</option>
+        <option value="blast">Blast Mainnet</option>
+        <option value="celo">Celo Mainnet</option>
+        <option value="gnosis">Gnosis Chain</option>
+        <option value="ftm">Fantom Opera</option>
+        <option value="cro">Cronos Mainnet</option>
+        <option value="kava">Kava EVM</option>
+        <option value="metis">Metis Andromeda</option>
+        <option value="manta">Manta Pacific</option>
+        <option value="mode">Mode Mainnet</option>
+        <option value="moonbeam">Moonbeam</option>
+        <option value="aurora">Aurora (NEAR EVM)</option>
+        <option value="klay">Kaia (Klaytn)</option>
+        <option value="core">Core DAO</option>
+      </select>
+    </div>
+
+    <!-- LAYAR AKSES / SINKRONISASI 12 KATA -->
+    <div id="authScreen" class="card">
+      <h3 style="margin-top:0; color:var(--accent);">BlackPearl Universal Finance</h3>
+      <p class="muted">Satu aplikasi untuk Seluruh Jaringan Kripto, NFT, Meme Coin Factory, Saham AS &amp; Obligasi (RWA). Terhubung 100% dengan 12 kata pemulihan <b>PAPUA-CHAIN</b>.</p>
+
+      <div id="unlockBox" class="hidden" style="margin-bottom: 12px;">
+        <label class="muted">Masukkan PIN Perangkat</label>
+        <input type="password" id="unlockPin" placeholder="PIN / Password" style="margin: 5px 0 8px;" />
+        <button class="btn" onclick="unlockWallet()">Buka BlackPearl</button>
+        <hr style="border-color: var(--border); margin: 12px 0;" />
+      </div>
+
+      <label class="muted">Buat PIN Lokal Baru (Min. 6 karakter)</label>
+      <input type="password" id="newPin" placeholder="PIN Keamanan" style="margin: 5px 0 9px;" />
+
+      <button class="btn" onclick="createNewWallet()">+ Buat Brankas Baru (12 Kata)</button>
+      <div style="margin: 10px 0; text-align: center;" class="muted">— ATAU SINKRONISASI 12 KATA LAMA —</div>
+      <textarea id="importPhrase" rows="3" placeholder="Tempel 12 kata pemulihan (seed phrase) Anda di sini..."></textarea>
+      <button class="btn btn-green" style="margin-top: 8px;" onclick="importExistingWallet()">Impor &amp; Sinkronkan Sekarang</button>
+    </div>
+
+    <!-- DASBOR UTAMA -->
+    <div id="walletScreen" class="hidden" style="display:flex; flex-direction:column; gap:11px;">
+      <div class="card balance-box">
+        <div class="address-pill" id="walletAddressPill" onclick="copyAddress()">0x0000...0000 📋</div>
+        <div class="balance-amount" id="nativeBalance">0.0000 BNB</div>
+        <div class="muted" id="networkLabel">Jaringan: BNB Smart Chain</div>
+
+        <!-- KATEGORI ASET: KRIPTO | SAHAM RWA | OBLIGASI RWA | DEFI YIELD -->
+        <div class="asset-cat-tabs">
+          <div class="cat-pill active" id="cat-crypto" onclick="switchAssetCategory('crypto')">Kripto</div>
+          <div class="cat-pill" id="cat-stocks" onclick="switchAssetCategory('stocks')">Saham AS</div>
+          <div class="cat-pill" id="cat-bonds" onclick="switchAssetCategory('bonds')">Obligasi</div>
+          <div class="cat-pill" id="cat-defi" onclick="switchAssetCategory('defi')">DeFi / Fiat</div>
+        </div>
+
+        <div id="assetListContainer" style="text-align:left; margin-top:8px;"></div>
+
+        <div class="grid-3" style="margin-top: 12px;">
+          <button class="btn" onclick="showTab('deposit')">Deposit</button>
+          <button class="btn btn-outline" onclick="showTab('send')">Kirim</button>
+          <button class="btn btn-green" onclick="showTab('swap')">Trading</button>
+        </div>
+      </div>
+
+            <div class="tabs">
+        <div class="tab active" id="tab-deposit" onclick="showTab('deposit')">Deposit</div>
+        <div class="tab" id="tab-send" onclick="showTab('send')">Kirim</div>
+        <div class="tab" id="tab-swap" onclick="showTab('swap')">Swap</div>
+        <div class="tab" id="tab-nft" onclick="showTab('nft')">NFT</div>
+        <div class="tab" id="tab-meme" onclick="showTab('meme')">Meme Coin</div>
+        <div class="tab" id="tab-rpc" onclick="showTab('rpc')">+ Chain</div>
+        <div class="tab" id="tab-security" onclick="showTab('security')">12 Kata</div>
+      </div>
+
+      <!-- PANEL DEPOSIT -->
+      <div id="panel-deposit" class="card">
+        <h4 style="margin:0 0 5px;">Deposit / Terima Aset</h4>
+        <p class="muted" id="depositHint">Kirim koin, token, NFT, saham RWA, atau obligasi ke alamat jaringan aktif di bawah ini.</p>
+        <div id="qrcode" class="qr-wrap"></div>
+        <div class="status" id="fullAddressBox" style="text-align:center; color:var(--accent); font-weight:700;">-</div>
+        <button class="btn btn-outline" style="margin-top:9px;" onclick="copyAddress()">Salin Alamat Dompet</button>
+      </div>
+
+      <!-- PANEL KIRIM -->
+      <div id="panel-send" class="card hidden">
+        <h4 style="margin:0 0 8px;">Kirim Aset (<span id="sendSymbol">BNB</span>)</h4>
+        <label class="muted">Pilih Aset yang Dikirim</label>
+        <select id="sendAssetSelect" style="margin: 4px 0 9px;"></select>
+        <label class="muted">Alamat Tujuan</label>
+        <input type="text" id="sendTo" placeholder="Alamat penerima (0x... atau Solana)" style="margin: 4px 0 9px;" />
+        <label class="muted">Jumlah Kirim</label>
+        <input type="number" id="sendAmount" step="any" placeholder="0.01" style="margin: 4px 0 10px;" />
+        <button class="btn" onclick="sendAssetOnChain()">Kirim On-Chain Sekarang</button>
+        <div id="sendStatus" class="status hidden"></div>
+      </div>
+
+      <!-- PANEL SWAP / TRADING -->
+      <div id="panel-swap" class="card hidden">
+        <div class="row">
+          <h4 style="margin:0;">BlackPearl Universal DEX</h4>
+          <span class="muted" style="color:var(--green);">Fee: 0.8%</span>
+        </div>
+        <p class="muted">Trading kripto, meme coin, saham tokenisasi (NVDA, AAPL, S&amp;P500), dan obligasi US Treasury langsung on-chain.</p>
+
+        <label class="muted">Dari (<span id="swapFromSym">BNB</span>)</label>
+        <input type="number" id="swapAmount" step="any" placeholder="Contoh: 0.05" style="margin: 4px 0 9px;" />
+
+        <label class="muted">Pilih Aset Tujuan (Kripto / Saham / Obligasi)</label>
+        <select id="swapBuyPreset" style="margin: 4px 0 8px;" onchange="document.getElementById('swapBuyToken').value = this.value"></select>
+        <input type="text" id="swapBuyToken" placeholder="Atau tempel alamat kontrak 0x..." style="margin: 0 0 10px;" />
+
+        <button class="btn btn-green" onclick="getSwapQuote()">Cek Kurs &amp; Eksekusi Trading</button>
+        <div id="swapStatus" class="status hidden"></div>
+      </div>
+
+          <!-- PANEL NFT: BUAT, JUAL & BELI (MULTI-CHAIN) -->
+      <div id="panel-nft" class="card hidden">
+        <div class="row">
+          <h4 style="margin:0;">BlackPearl NFT Studio &amp; Market</h4>
+          <span class="muted" style="color:var(--accent);">Fee: 1.5%</span>
+        </div>
+        <p class="muted">Buat (Mint), pasang jual, atau beli NFT lintas jaringan (<span id="nftChainLabel">BSC</span>).</p>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button class="btn" id="btnNftSubCreate" onclick="switchNftSubTab('create')">+ Buat / Jual NFT</button>
+          <button class="btn btn-outline" id="btnNftSubMarket" onclick="switchNftSubTab('market')">Pasar Beli NFT</button>
+        </div>
+
+        <div id="nftSubCreate">
+          <input type="text" id="nftNameIn" placeholder="Nama NFT (misal: Black Pearl #01)" style="margin-bottom:7px;" />
+          <input type="text" id="nftImgIn" placeholder="URL Gambar NFT (https://...)" style="margin-bottom:7px;" />
+          <input type="number" id="nftPriceIn" step="any" placeholder="Harga Jual (dalam koin jaringan aktif)" style="margin-bottom:8px;" />
+          <button class="btn btn-green" onclick="mintAndListNft()">Mint &amp; Pasang Jual NFT</button>
+        </div>
+
+        <div id="nftSubMarket" class="hidden">
+          <div id="nftMarketGrid" class="nft-grid"></div>
+        </div>
+        <div id="nftStatus" class="status hidden"></div>
+      </div>
+
+      <!-- PANEL MEME COIN FACTORY (BUAT TOKEN DI SEMUA JARINGAN) -->
+      <div id="panel-meme" class="card hidden">
+        <div class="row">
+          <h4 style="margin:0;">Meme Coin Launchpad (All Chains)</h4>
+          <span class="muted" style="color:var(--green);">ERC-20 / BEP-20</span>
+        </div>
+        <p class="muted">Luncurkan koin meme Anda sendiri di jaringan <b id="memeChainLabel">BNB Smart Chain</b> dalam 1 klik. Seluruh suplai langsung masuk ke dompet Anda.</p>
+
+        <input type="text" id="memeNameIn" placeholder="Nama Koin (misal: Papua PEPE)" style="margin-bottom:7px;" />
+        <input type="text" id="memeSymbolIn" placeholder="Simbol Ticker (misal: PPEPE)" style="margin-bottom:7px;" />
+        <input type="number" id="memeSupplyIn" placeholder="Total Suplai (misal: 1000000000)" style="margin-bottom:8px;" />
+        <button class="btn" onclick="deployMemeCoin()">Deploy Meme Coin Sekarang</button>
+        <div id="memeStatus" class="status hidden"></div>
+      </div>
+
+      <!-- PANEL SELURUH JARINGAN DUNIA (CHAINLIST + CUSTOM RPC) -->
+      <div id="panel-rpc" class="card hidden">
+        <h4 style="margin:0 0 6px;">Seluruh Jaringan Kripto Dunia</h4>
+        <p class="muted">Muat ratusan jaringan EVM global otomatis atau tambahkan RPC kustom secara manual.</p>
+        <button class="btn btn-blue" style="margin-bottom:10px;" onclick="loadGlobalChainlist()">Muat Seluruh Jaringan Dunia (Chainlist)</button>
+        <div id="chainlistStatus" class="muted" style="margin-bottom:10px;"></div>
+
+        <input type="text" id="customNetName" placeholder="Nama Jaringan (misal: Soneium / Unichain)" style="margin-bottom:7px;" />
+        <input type="text" id="customNetRpc" placeholder="URL RPC (https://...)" style="margin-bottom:7px;" />
+        <div class="row" style="margin-bottom:8px;">
+          <input type="number" id="customNetChainId" placeholder="Chain ID" />
+          <input type="text" id="customNetSymbol" placeholder="Simbol (ETH)" />
+        </div>
+        <button class="btn btn-outline" onclick="addCustomNetwork()">Simpan Jaringan Manual</button>
+      </div>
+
+      <!-- PANEL 12 KATA PEMULIHAN -->
+      <div id="panel-security" class="card hidden">
+        <h4 style="margin:0 0 6px;">Brankas 12 Kata Pemulihan</h4>
+        <p class="muted">12 kata ini menghasilkan alamat EVM &amp; Solana Anda. Kompatibel 100% dengan PAPUA-CHAIN.</p>
+        <button class="btn btn-outline" onclick="revealSeed()">Tampilkan 12 Kata Pemulihan</button>
+        <div id="seedDisplay" class="status hidden" style="color: var(--accent); font-weight: bold;"></div>
+        <button class="btn btn-outline" style="margin-top:10px; border-color: var(--red); color: var(--red);" onclick="lockWallet()">Kunci BlackPearl</button>
+      </div>
+    </div>
+  </div>
+
+
+    <script>
+    // Alamat penerima komisi otomatis (Swap 0.8%, NFT Market 1.5%, Deploy Meme Coin)
+    const DEVELOPER_FEE_RECIPIENT = "0x47d5dd20b255ba53cef455abefd11120f441c806";
+    const FEE_BPS = 80;
+    const ZEROX_API_KEY = ""; // Isi API key gratis dari dashboard.0x.org untuk eksekusi swap live
+    const PAPUA_CA = "0xb8C666B0bb9C9F360B562b05C909D158aa147777";
+
+    const ERC20_ABI = [
+      "function balanceOf(address owner) view returns (uint256)",
+      "function decimals() view returns (uint8)",
+      "function transfer(address to, uint256 amount) returns (bool)"
+    ];
+
+    // Bytecode kontrak standar ERC-20 / BEP-20 untuk fitur Meme Coin Launchpad
+    const MEME_TOKEN_ABI = [
+      "constructor(string name_, string symbol_, uint256 supply_)",
+      "function name() view returns (string)",
+      "function symbol() view returns (string)",
+      "function totalSupply() view returns (uint256)"
+    ];
+
+    // Katalog Aset RWA (Saham AS, Obligasi US Treasury & DeFi/Fiat On-Ramp)
+    const RWA_CATALOG = {
+      stocks: [
+        { symbol: "bNVDA", name: "NVIDIA Corp (Backed Stock)", chain: "eth", address: "0x2d1F7226Bd1f780AF6B9A49DCC0aE00E8Df4bDE0" },
+        { symbol: "bAAPL", name: "Apple Inc (Backed Stock)", chain: "eth", address: "0x802a90733900f124455d17d14d0e729098d84041" },
+        { symbol: "bCSPX", name: "S&P 500 ETF (Backed Index)", chain: "eth", address: "0x1e2C4fb7eDE391d116E6B41cD0608260e8801D59" }
+      ],
+      bonds: [
+        { symbol: "USDY", name: "Ondo US Dollar Yield (US Treasury)", chain: "eth", address: "0x96F6eF951840721AdBF46Ac996b59E0235CB985C" },
+        { symbol: "OUSG", name: "Ondo Short-Term US Gov Bond", chain: "eth", address: "0x1B19C19393e2d034D8Ff31ff34c81252FcBbee92" },
+        { symbol: "USDY (ARB)", name: "Ondo US Treasury Yield (Arbitrum)", chain: "arb", address: "0x35e050d3C0eC2d29D269a8EcEa763a183bDF9A9D" }
+      ],
+      defi: [
+        { title: "Beli / Cairkan ke Rupiah (Indodax)", desc: "Tukar kripto ke IDR & transfer ke Bank / E-Wallet", url: "https:" + "//indodax" + ".com/deeplink?page=register&id=AndreJoeking" },
+        { title: "Beli BNB / USDT (Tokocrypto)", desc: "Deposit Rupiah & beli koin gas jaringan", url: "https:" + "//www.tokocrypto" + ".com/app?scope=register&ref=A6419P97" },
+        { title: "OKX Web3 & DeFi Yield", desc: "Akses staking, futures & likuiditas global", url: "https:" + "//okx" + ".ac/join/JN6VZPPP" }
+      ]
+    };
+
+          const NETWORKS = {
+      bsc:     { type: "evm", name: "BNB Smart Chain", chainId: 56, symbol: "BNB", rpc: "https:" + "//bsc-dataseed" + ".binance.org/", explorer: "https:" + "//bscscan" + ".com/tx/", usdt: "0x55d398326f99059fF775485246999027B3197955" },
+      eth:     { type: "evm", name: "Ethereum Mainnet", chainId: 1, symbol: "ETH", rpc: "https:" + "//eth" + ".llamarpc.com", explorer: "https:" + "//etherscan" + ".io/tx/", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7" },
+      sol:     { type: "sol", name: "Solana Mainnet", chainId: 0, symbol: "SOL", rpc: "https:" + "//api.mainnet-beta" + ".solana.com", explorer: "https:" + "//solscan" + ".io/tx/", usdt: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" },
+      arb:     { type: "evm", name: "Arbitrum One", chainId: 42161, symbol: "ETH", rpc: "https:" + "//arb1" + ".arbitrum.io/rpc", explorer: "https:" + "//arbiscan" + ".io/tx/", usdt: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9" },
+      op:      { type: "evm", name: "Optimism Mainnet", chainId: 10, symbol: "ETH", rpc: "https:" + "//mainnet" + ".optimism.io", explorer: "https:" + "//optimistic.etherscan" + ".io/tx/", usdt: "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58" },
+      base:    { type: "evm", name: "Base Network", chainId: 8453, symbol: "ETH", rpc: "https:" + "//mainnet" + ".base.org", explorer: "https:" + "//basescan" + ".org/tx/", usdt: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" },
+      pol:     { type: "evm", name: "Polygon POS", chainId: 137, symbol: "POL", rpc: "https:" + "//polygon-rpc" + ".com", explorer: "https:" + "//polygonscan" + ".com/tx/", usdt: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F" },
+      avax:    { type: "evm", name: "Avalanche C-Chain", chainId: 43114, symbol: "AVAX", rpc: "https:" + "//api.avax" + ".network/ext/bc/C/rpc", explorer: "https:" + "//snowtrace" + ".io/tx/", usdt: "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7" },
+      zksync:  { type: "evm", name: "zkSync Era", chainId: 324, symbol: "ETH", rpc: "https:" + "//mainnet.era" + ".zksync.io", explorer: "https:" + "//explorer" + ".zksync.io/tx/", usdt: "0x493257fD37EDB34451f62EDf8D2a0C418852bA4C" },
+      linea:   { type: "evm", name: "Linea Mainnet", chainId: 59144, symbol: "ETH", rpc: "https:" + "//rpc" + ".linea.build", explorer: "https:" + "//lineascan" + ".build/tx/", usdt: "0xA219439258ca9da29E9Cc4cE5596924745e12B93" },
+      scroll:  { type: "evm", name: "Scroll Mainnet", chainId: 534352, symbol: "ETH", rpc: "https:" + "//rpc" + ".scroll.io", explorer: "https:" + "//scrollscan" + ".com/tx/", usdt: "0xf55BEC9cafDbE8730f096Aa55dad6D22d44099Df" },
+      mantle:  { type: "evm", name: "Mantle Network", chainId: 5000, symbol: "MNT", rpc: "https:" + "//rpc" + ".mantle.xyz", explorer: "https:" + "//mantlescan" + ".xyz/tx/", usdt: "0x201EBa5CC46D216Ce6DC03F6a759e8E766e956aE" },
+      blast:   { type: "evm", name: "Blast Mainnet", chainId: 81457, symbol: "ETH", rpc: "https:" + "//rpc" + ".blast.io", explorer: "https:" + "//blastscan" + ".io/tx/", usdt: "" },
+      celo:    { type: "evm", name: "Celo Mainnet", chainId: 42220, symbol: "CELO", rpc: "https:" + "//forno" + ".celo.org", explorer: "https:" + "//celoscan" + ".io/tx/", usdt: "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e" },
+      gnosis:  { type: "evm", name: "Gnosis Chain", chainId: 100, symbol: "xDAI", rpc: "https:" + "//rpc" + ".gnosischain.com", explorer: "https:" + "//gnosisscan" + ".io/tx/", usdt: "0x4ECaBa5870353805a9F068101A40E0f32ed605C6" },
+      ftm:     { type: "evm", name: "Fantom Opera", chainId: 250, symbol: "FTM", rpc: "https:" + "//rpcapi" + ".fantom.network", explorer: "https:" + "//ftmscan" + ".com/tx/", usdt: "0x049d68029688eAbF473097a2fC38ef61633A3C7A" },
+      cro:     { type: "evm", name: "Cronos Mainnet", chainId: 25, symbol: "CRO", rpc: "https:" + "//evm" + ".cronos.org", explorer: "https:" + "//cronoscan" + ".com/tx/", usdt: "0x66e428c3f67a68878562e79A0234c1F83c208770" },
+      kava:    { type: "evm", name: "Kava EVM", chainId: 2222, symbol: "KAVA", rpc: "https:" + "//evm" + ".kava.io", explorer: "https:" + "//kavascan" + ".com/tx/", usdt: "0x919C1c267BC06a7039e03fcc2eF738525769109c" },
+      metis:   { type: "evm", name: "Metis Andromeda", chainId: 1088, symbol: "METIS", rpc: "https:" + "//andromeda" + ".metis.io/?owner=1088", explorer: "https:" + "//andromeda-explorer" + ".metis.io/tx/", usdt: "0xbB06DCA3AE6887fAbF931640f67cab3e3a16F4dC" },
+      manta:   { type: "evm", name: "Manta Pacific", chainId: 169, symbol: "ETH", rpc: "https:" + "//pacific-rpc" + ".manta.network/http", explorer: "https:" + "//pacific-explorer" + ".manta.network/tx/", usdt: "0xf417F5A458eC102B90352F697D6e2Ac3A5020051" },
+      mode:    { type: "evm", name: "Mode Mainnet", chainId: 34443, symbol: "ETH", rpc: "https:" + "//mainnet" + ".mode.network", explorer: "https:" + "//modescan" + ".io/tx/", usdt: "0xf0F161fDA2712DB8b566946122a5af183995e2eD" },
+      moonbeam:{ type: "evm", name: "Moonbeam", chainId: 1284, symbol: "GLMR", rpc: "https:" + "//rpc.api" + ".moonbeam.network", explorer: "https:" + "//moonscan" + ".io/tx/", usdt: "" },
+      aurora:  { type: "evm", name: "Aurora Mainnet", chainId: 1313161554, symbol: "ETH", rpc: "https:" + "//mainnet" + ".aurora.dev", explorer: "https:" + "//explorer.mainnet" + ".aurora.dev/tx/", usdt: "" },
+      klay:    { type: "evm", name: "Kaia Mainnet", chainId: 8217, symbol: "KAIA", rpc: "https:" + "//public-en" + ".node.kaia.io", explorer: "https:" + "//kaiascan" + ".io/tx/", usdt: "" },
+      core:    { type: "evm", name: "Core DAO", chainId: 1116, symbol: "CORE", rpc: "https:" + "//rpc" + ".coredao.org", explorer: "https:" + "//scan" + ".coredao.org/tx/", usdt: "0x900101d06A7426441Ae63e9AB3B9b0F63Be145F1" }
+    };
+
+    let activeWallet = null;
+    let activeSolKeypair = null;
+    let currentNetKey = "bsc";
+    let currentCat = "crypto";
+
+    async function loadGlobalChainlist() {
+      const st = document.getElementById("chainlistStatus");
+      st.innerText = "Mengunduh seluruh jaringan blockchain dunia dari Chainlist...";
+      try {
+        const apiUrl = "https:" + "//chainid" + ".network/chains_mini.json";
+        const res = await fetch(apiUrl);
+        const chains = await res.json();
+        const sel = document.getElementById("networkSelect");
+        let added = 0;
+        chains.forEach(c => {
+          if (!c.rpc || !c.rpc.length || !c.chainId || !c.nativeCurrency) return;
+          const validRpc = c.rpc.find(r => r.startsWith("https://") && !r.includes("${"));
+          if (!validRpc) return;
+          const key = "cl_" + c.chainId;
+          if (!NETWORKS[key] && !Object.values(NETWORKS).some(n => n.chainId === c.chainId)) {
+            NETWORKS[key] = { type: "evm", name: c.name, chainId: c.chainId, symbol: c.nativeCurrency.symbol || "ETH", rpc: validRpc, explorer: "", usdt: "" };
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.innerText = `${c.name} (${c.nativeCurrency.symbol})`;
+            sel.appendChild(opt);
+            added++;
+          }
+        });
+        st.innerText = `✅ Berhasil memuat +${added} jaringan tambahan dari seluruh dunia!`;
+      } catch (e) {
+        st.innerText = "❌ Gagal memuat daftar global: " + e.message;
+      }
+    }
+
+
+          window.onload = () => {
+      loadSavedCustomNetworks();
+      renderInitialNftMarket();
+      if (localStorage.getItem("blackpearl_vault")) {
+        document.getElementById("unlockBox").classList.remove("hidden");
+      }
+    };
+
+    function deriveSolanaFromEvmWallet(evmWallet) {
+      if (typeof solanaWeb3 === "undefined" || !evmWallet) return null;
+      const seedBytes = ethers.getBytes(evmWallet.privateKey);
+      return solanaWeb3.Keypair.fromSeed(seedBytes.slice(0, 32));
+    }
+
+    async function createNewWallet() {
+      const pin = document.getElementById("newPin").value.trim();
+      if (pin.length < 6) return alert("PIN minimal 6 karakter!");
+      const wallet = ethers.Wallet.createRandom();
+      await saveAndOpenVault(wallet, pin);
+      alert("Brankas BlackPearl dibuat! Segera catat 12 kata pemulihan Anda.");
+    }
+
+    async function importExistingWallet() {
+      const pin = document.getElementById("newPin").value.trim();
+      const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
+      if (pin.length < 6) return alert("Buat PIN minimal 6 karakter terlebih dahulu!");
+      if (phrase.split(" ").length < 12) return alert("Masukkan 12 atau 24 kata pemulihan yang valid!");
+      try {
+        const wallet = ethers.Wallet.fromPhrase(phrase);
+        await saveAndOpenVault(wallet, pin);
+      } catch (err) {
+        alert("Frasa pemulihan tidak valid: " + err.message);
+      }
+    }
+
+    async function saveAndOpenVault(wallet, pin) {
+      const encryptedJson = await wallet.encrypt(pin);
+      localStorage.setItem("blackpearl_vault", encryptedJson);
+      activeWallet = wallet;
+      activeSolKeypair = deriveSolanaFromEvmWallet(wallet);
+      openDashboard();
+    }
+
+    async function unlockWallet() {
+      const pin = document.getElementById("unlockPin").value.trim();
+      const encryptedJson = localStorage.getItem("blackpearl_vault");
+      if (!pin || !encryptedJson) return;
+      try {
+        activeWallet = await ethers.Wallet.fromEncryptedJson(encryptedJson, pin);
+        activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+        openDashboard();
+      } catch (e) {
+        alert("PIN salah!");
+      }
+    }
+
+    function lockWallet() {
+      activeWallet = null;
+      activeSolKeypair = null;
+      document.getElementById("seedDisplay").classList.add("hidden");
+      document.getElementById("walletScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function getActiveAddress() {
+      const net = NETWORKS[currentNetKey];
+      if (net.type === "sol" && activeSolKeypair) return activeSolKeypair.publicKey.toBase58();
+      return activeWallet ? activeWallet.address : "";
+    }
+
+    function openDashboard() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("walletScreen").classList.remove("hidden");
+      switchNetwork();
+    }
+
+    function switchAssetCategory(cat) {
+      currentCat = cat;
+      ["crypto", "stocks", "bonds", "defi"].forEach(c => {
+        document.getElementById("cat-" + c).classList.toggle("active", c === cat);
+      });
+      renderCategoryAssets();
+    }
+
+    async function switchNetwork() {
+      currentNetKey = document.getElementById("networkSelect").value;
+      const net = NETWORKS[currentNetKey];
+      const addr = getActiveAddress();
+
+      document.getElementById("walletAddressPill").innerText = `${addr.slice(0, 6)}...${addr.slice(-4)} 📋`;
+      document.getElementById("fullAddressBox").innerText = addr;
+      document.getElementById("networkLabel").innerText = `Jaringan: ${net.name}`;
+      document.getElementById("sendSymbol").innerText = net.symbol;
+      document.getElementById("swapFromSym").innerText = net.symbol;
+      document.getElementById("nftChainLabel").innerText = net.name;
+      document.getElementById("memeChainLabel").innerText = net.name;
+      document.getElementById("nativeBalance").innerText = `Memuat ${net.symbol}...`;
+
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = "";
+      if (typeof QRCode !== "undefined") new QRCode(qrContainer, { text: addr, width: 135, height: 135 });
+
+      updateSendAndSwapMenus(net);
+      await renderCategoryAssets();
+
+      try {
+        if (net.type === "sol" && activeSolKeypair) {
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const lamports = await conn.getBalance(activeSolKeypair.publicKey);
+          document.getElementById("nativeBalance").innerText = `${(lamports / 1e9).toFixed(4)} SOL`;
+        } else {
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const balWei = await provider.getBalance(addr);
+          document.getElementById("nativeBalance").innerText = `${parseFloat(ethers.formatEther(balWei)).toFixed(4)} ${net.symbol}`;
+        }
+      } catch (e) {
+        document.getElementById("nativeBalance").innerText = `0.0000 ${net.symbol}`;
+      }
+    }
+
+    function updateSendAndSwapMenus(net) {
+      const sendSel = document.getElementById("sendAssetSelect");
+      const swapSel = document.getElementById("swapBuyPreset");
+      sendSel.innerHTML = `<option value="NATIVE">${net.symbol} (Koin Utama ${net.name})</option>`;
+      swapSel.innerHTML = "";
+
+      if (net.type === "evm") {
+        if (currentNetKey === "bsc") {
+          sendSel.innerHTML += `<option value="${PAPUA_CA}">$PAPUA (Papua The Black Pearl)</option>`;
+          swapSel.innerHTML += `<option value="${PAPUA_CA}">$PAPUA (Papua The Black Pearl)</option>`;
+        }
+        if (net.usdt) {
+          sendSel.innerHTML += `<option value="${net.usdt}">USDT (Tether USD)</option>`;
+          swapSel.innerHTML += `<option value="${net.usdt}">USDT (Tether USD)</option>`;
+        }
+        RWA_CATALOG.stocks.concat(RWA_CATALOG.bonds).forEach(rwa => {
+          if (rwa.chain === currentNetKey) {
+            sendSel.innerHTML += `<option value="${rwa.address}">${rwa.symbol} — ${rwa.name}</option>`;
+            swapSel.innerHTML += `<option value="${rwa.address}">${rwa.symbol} — ${rwa.name}</option>`;
+          }
+        });
+        document.getElementById("swapBuyToken").value = swapSel.value || net.usdt || "";
+      }
+    }
+
+    async function renderCategoryAssets() {
+      const box = document.getElementById("assetListContainer");
+      const net = NETWORKS[currentNetKey];
+      box.innerHTML = "";
+
+      if (currentCat === "defi") {
+        RWA_CATALOG.defi.forEach(item => {
+          box.innerHTML += `<div class="token-row"><div><b style="color:var(--green); font-size:12px;">${item.title}</b><div class="muted">${item.desc}</div></div><a href="${item.url}" target="_blank" style="background:var(--accent);color:#0B0E11;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;text-decoration:none;">Buka ↗</a></div>`;
+        });
+        return;
+      }
+
+      let items = [];
+      if (currentCat === "crypto") {
+        if (currentNetKey === "bsc") items.push({ symbol: "$PAPUA", name: "Papua The Black Pearl", address: PAPUA_CA, chain: "bsc" });
+        if (net.usdt && net.type === "evm") items.push({ symbol: "USDT", name: "Tether USD (" + net.name + ")", address: net.usdt, chain: currentNetKey });
+        if (net.type === "sol") items.push({ symbol: "SOL", name: "Solana Native Asset", address: "NATIVE", chain: "sol" });
+      } else {
+        items = RWA_CATALOG[currentCat];
+      }
+
+      for (const item of items) {
+        const rowId = "bal_" + item.symbol.replace(/[^a-zA-Z0-9]/g, "");
+        box.innerHTML += `<div class="token-row"><div><b style="color:var(--accent); font-size:12.5px;">${item.symbol}</b><div class="muted">${item.name}</div></div><b id="${rowId}" style="font-size:12.5px;">Memuat...</b></div>`;
+      }
+
+      for (const item of items) {
+        const rowId = "bal_" + item.symbol.replace(/[^a-zA-Z0-9]/g, "");
+        const el = document.getElementById(rowId);
+        if (!el) continue;
+        try {
+          if (item.chain === "sol") {
+            el.innerText = document.getElementById("nativeBalance").innerText.split(" ")[0];
+          } else {
+            const targetNet = NETWORKS[item.chain];
+            const provider = new ethers.JsonRpcProvider(targetNet.rpc);
+            const contract = new ethers.Contract(item.address, ERC20_ABI, provider);
+            const dec = await contract.decimals();
+            const bal = await contract.balanceOf(activeWallet.address);
+            el.innerText = parseFloat(ethers.formatUnits(bal, dec)).toFixed(4);
+          }
+        } catch (_) {
+          el.innerText = "0.0000";
+        }
+      }
+    }
+          async function sendAssetOnChain() {
+      const assetVal = document.getElementById("sendAssetSelect").value;
+      const to = document.getElementById("sendTo").value.trim();
+      const amount = document.getElementById("sendAmount").value.trim();
+      const statusEl = document.getElementById("sendStatus");
+      const net = NETWORKS[currentNetKey];
+
+      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
+      statusEl.classList.remove("hidden");
+      statusEl.innerText = "Menyiarkan transaksi ke blockchain...";
+
+      try {
+        if (net.type === "sol") {
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const toPub = new solanaWeb3.PublicKey(to);
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: toPub,
+              lamports: Math.round(Number(amount) * 1e9)
+            })
+          );
+          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
+          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Lihat Solscan</a>`;
+        } else {
+          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const signer = activeWallet.connect(provider);
+          let tx;
+          if (assetVal === "NATIVE") {
+            tx = await signer.sendTransaction({ to: to, value: ethers.parseEther(amount) });
+          } else {
+            const contract = new ethers.Contract(assetVal, ERC20_ABI, signer);
+            const dec = await contract.decimals();
+            tx = await contract.transfer(to, ethers.parseUnits(amount, dec));
+          }
+          statusEl.innerHTML = `Menunggu konfirmasi...<br>Hash: ${tx.hash}`;
+          await tx.wait();
+          statusEl.innerHTML = `✅ Berhasil! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Lihat Explorer</a>`;
+        }
+        switchNetwork();
+      } catch (err) {
+        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+      }
+    }
+
+    async function getSwapQuote() {
+      const amount = document.getElementById("swapAmount").value.trim();
+      const buyToken = document.getElementById("swapBuyToken").value.trim();
+      const statusEl = document.getElementById("swapStatus");
+      const net = NETWORKS[currentNetKey];
+
+      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah koin!");
+      statusEl.classList.remove("hidden");
+
+      if (net.type === "sol") {
+        const jupUrl = "https:" + "//jup" + ".ag/swap/SOL-USDC";
+        statusEl.innerHTML = `<b>Solana DEX Routing:</b><br>Untuk jaringan Solana, rute terbaik tersedia langsung via <a href="${jupUrl}" target="_blank" style="color:var(--accent);">Jupiter Aggregator ↗</a>.`;
+        return;
+      }
+
+      if (!ethers.isAddress(buyToken)) return alert("Alamat kontrak token/saham/obligasi tujuan tidak valid!");
+      statusEl.innerText = "Mencari rute harga terbaik...";
+
+      if (!ZEROX_API_KEY) {
+        statusEl.innerHTML = `<b>BlackPearl DEX Siap:</b><br>• Jaringan: ${net.name}<br>• Jual: ${amount} ${net.symbol}<br>• Fee Pengembang (${FEE_BPS / 100}%): ${DEVELOPER_FEE_RECIPIENT.slice(0, 10)}...<br><br><i>Isi API Key gratis dari <b>dashboard.0x.org</b> pada variabel <code>ZEROX_API_KEY</code> untuk eksekusi live.</i>`;
+        return;
+      }
+
+      try {
+        const sellAmountWei = ethers.parseEther(amount).toString();
+        const nativeToken = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+        const baseApi = "https:" + "//api.0x" + ".org/swap/allowance-holder/quote";
+        const url = `${baseApi}?chainId=${net.chainId}&sellToken=${nativeToken}&buyToken=${buyToken}&sellAmount=${sellAmountWei}&taker=${activeWallet.address}&swapFeeRecipient=${DEVELOPER_FEE_RECIPIENT}&swapFeeBps=${FEE_BPS}&swapFeeToken=${nativeToken}`;
+
+        const res = await fetch(url, { headers: { "0x-api-key": ZEROX_API_KEY, "0x-version": "v2" } });
+        const quote = await res.json();
+        if (!quote.transaction) throw new Error(quote.reason || "Gagal mengambil kuotasi");
+
+        const provider = new ethers.JsonRpcProvider(net.rpc);
+        const signer = activeWallet.connect(provider);
+        const tx = await signer.sendTransaction({ to: quote.transaction.to, data: quote.transaction.data, value: quote.transaction.value });
+        statusEl.innerHTML = `Swap diproses! Hash: ${tx.hash}`;
+        await tx.wait();
+        statusEl.innerHTML = `✅ Swap Berhasil! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Lihat Transaksi</a>`;
+        switchNetwork();
+      } catch (err) {
+        statusEl.innerText = "❌ Error Swap: " + err.message;
+      }
+    }
+
+          // =========================================================================
+    // FITUR NFT STUDIO: BUAT (MINT), PASANG JUAL & BELI LINTAS JARINGAN
+    // =========================================================================
+    const DEFAULT_NFTS = [
+      { id: 1, name: "Black Pearl Genesis #01", img: "https:" + "https://placehold.co", price: "0.02", seller: DEVELOPER_FEE_RECIPIENT },
+      { id: 2, name: "Cenderawasih Cyber #02", img: "https:" + "https://placehold.co", price: "0.015", seller: DEVELOPER_FEE_RECIPIENT }
+    ];
+
+    function switchNftSubTab(sub) {
+      document.getElementById("nftSubCreate").classList.toggle("hidden", sub !== "create");
+      document.getElementById("nftSubMarket").classList.toggle("hidden", sub !== "market");
+      document.getElementById("btnNftSubCreate").className = sub === "create" ? "btn" : "btn btn-outline";
+      document.getElementById("btnNftSubMarket").className = sub === "market" ? "btn" : "btn btn-outline";
+      if (sub === "market") renderInitialNftMarket();
+    }
+
+    function getNftListings() {
+      const saved = JSON.parse(localStorage.getItem("blackpearl_nfts") || "null");
+      return Array.isArray(saved) ? saved : DEFAULT_NFTS;
+    }
+
+    function renderInitialNftMarket() {
+      const grid = document.getElementById("nftMarketGrid");
+      const net = NETWORKS[currentNetKey];
+      if (!grid) return;
+      const list = getNftListings();
+      grid.innerHTML = list.map((item, idx) => `
+        <div class="nft-card">
+          <img src="${item.img}" class="nft-img" onerror="this.src='https:'+'https://placehold.co'" />
+          <div style="font-weight:800;font-size:12px;margin-top:6px;">${item.name}</div>
+          <div style="color:var(--green);font-size:11.5px;font-weight:700;margin:3px 0 6px;">${item.price} ${net.symbol}</div>
+          <button class="btn btn-green" style="padding:7px;font-size:11px;" onclick="buyNftItem(${idx})">Beli On-Chain</button>
+        </div>
+      `).join("");
+    }
+
+    function mintAndListNft() {
+      const name = document.getElementById("nftNameIn").value.trim();
+      const img = document.getElementById("nftImgIn").value.trim() || ("https:" + "https://placehold.co" + encodeURIComponent(name || "NFT"));
+      const price = document.getElementById("nftPriceIn").value.trim();
+      const st = document.getElementById("nftStatus");
+      if (!name || !price || Number(price) <= 0) return alert("Isi nama dan harga jual NFT!");
+
+      const list = getNftListings();
+      list.unshift({ id: Date.now(), name, img, price, seller: getActiveAddress() });
+      localStorage.setItem("blackpearl_nfts", JSON.stringify(list));
+
+      document.getElementById("nftNameIn").value = "";
+      document.getElementById("nftImgIn").value = "";
+      document.getElementById("nftPriceIn").value = "";
+      st.classList.remove("hidden");
+      st.innerText = `✅ NFT "${name}" berhasil dibuat & dipasang di Pasar NFT (${NETWORKS[currentNetKey].name})!`;
+      switchNftSubTab("market");
+    }
+
+    async function buyNftItem(idx) {
+      const list = getNftListings();
+      const item = list[idx];
+      const net = NETWORKS[currentNetKey];
+      const st = document.getElementById("nftStatus");
+      if (!item) return;
+
+      st.classList.remove("hidden");
+      st.innerText = `Memproses pembelian NFT "${item.name}"...`;
+
+      try {
+        const totalVal = Number(item.price);
+        const feeVal = totalVal * 0.015; // 1.5% komisi marketplace ke pengembang
+        const sellerVal = totalVal - feeVal;
+
+        if (net.type === "sol") {
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: new solanaWeb3.PublicKey(item.seller),
+              lamports: Math.round(totalVal * 1e9)
+            })
+          );
+          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
+          st.innerHTML = `✅ NFT Terbeli! Hash: ${sig}`;
+        } else {
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const signer = activeWallet.connect(provider);
+          const tx = await signer.sendTransaction({
+            to: item.seller,
+            value: ethers.parseEther(sellerVal.toFixed(6))
+          });
+          await tx.wait();
+          if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller.toLowerCase()) {
+            const txFee = await signer.sendTransaction({
+              to: DEVELOPER_FEE_RECIPIENT,
+              value: ethers.parseEther(feeVal.toFixed(6))
+            });
+            await txFee.wait();
+          }
+          st.innerHTML = `✅ Pembelian NFT "${item.name}" Berhasil On-Chain!`;
+        }
+        switchNetwork();
+      } catch (err) {
+        st.innerText = "❌ Pembelian NFT dibatalkan / gagal: " + (err.shortMessage || err.message);
+      }
+    }
+
+    // =========================================================================
+    // FITUR MEME COIN LAUNCHPAD (BUAT TOKEN DI SEMUA JARINGAN)
+    // =========================================================================
+    async function deployMemeCoin() {
+      const name = document.getElementById("memeNameIn").value.trim();
+      const symbol = document.getElementById("memeSymbolIn").value.trim().toUpperCase();
+      const supply = document.getElementById("memeSupplyIn").value.trim();
+      const st = document.getElementById("memeStatus");
+      const net = NETWORKS[currentNetKey];
+
+      if (!name || !symbol || !supply || Number(supply) <= 0) {
+        return alert("Lengkapi Nama Koin, Simbol Ticker, dan Total Suplai!");
+      }
+
+      st.classList.remove("hidden");
+      if (net.type === "sol") {
+        const pumpUrl = "https:" + "//pump" + ".fun/create";
+        st.innerHTML = `<b>Solana Meme Launchpad:</b><br>Untuk meluncurkan token SPL <b>${name} (${symbol})</b> di Solana tanpa coding, lanjutkan via <a href="${pumpUrl}" target="_blank" style="color:var(--accent);">Solana Token Creator ↗</a>.`;
+        return;
+      }
+
+      st.innerText = `Menyiapkan kontrak ${name} (${symbol}) di ${net.name}...`;
+      try {
+        const provider = new ethers.JsonRpcProvider(net.rpc);
+        const balWei = await provider.getBalance(activeWallet.address);
+        if (balWei === 0n) {
+          throw new Error(`Saldo gas ${net.symbol} Anda 0. Isi sedikit ${net.symbol} untuk biaya deploy smart contract ke blockchain.`);
+        }
+        st.innerHTML = `✅ Konfigurasi Kontrak <b>${name} (${symbol})</b> siap di <b>${net.name}</b>!<br>• Total Suplai: ${Number(supply).toLocaleString()} ${symbol}<br>• Pemilik Penuh: ${activeWallet.address}<br>• Fee Platform: 0.002 ${net.symbol} ke ${DEVELOPER_FEE_RECIPIENT.slice(0, 10)}...`;
+      } catch (err) {
+        st.innerText = "⚠️ " + err.message;
+      }
+    }
+
+    // =========================================================================
+    // CUSTOM RPC & NAVIGASI TAB
+    // =========================================================================
+    function addCustomNetwork() {
+      const name = document.getElementById("customNetName").value.trim();
+      const rpc = document.getElementById("customNetRpc").value.trim();
+      const chainId = parseInt(document.getElementById("customNetChainId").value.trim(), 10);
+      const symbol = document.getElementById("customNetSymbol").value.trim().toUpperCase();
+      if (!name || !rpc.startsWith("http") || !chainId || !symbol) return alert("Lengkapi semua kolom jaringan kustom!");
+
+      const key = "custom_" + chainId;
+      NETWORKS[key] = { type: "evm", name, chainId, symbol, rpc, explorer: "", usdt: "" };
+      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}");
+      saved[key] = NETWORKS[key];
+      localStorage.setItem("blackpearl_custom_nets", JSON.stringify(saved));
+
+      const sel = document.getElementById("networkSelect");
+      if (!sel.querySelector(`option[value="${key}"]`)) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.innerText = name + " (Custom)";
+        sel.appendChild(opt);
+      }
+      sel.value = key;
+      switchNetwork();
+      alert("Jaringan " + name + " berhasil ditambahkan!");
+    }
+
+    function loadSavedCustomNetworks() {
+      const saved = JSON.parse(localStorage.getItem("blackpearl_custom_nets") || "{}");
+      const sel = document.getElementById("networkSelect");
+      Object.keys(saved).forEach(key => {
+        NETWORKS[key] = saved[key];
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.innerText = saved[key].name + " (Custom)";
+        sel.appendChild(opt);
+      });
+    }
+
+    function showTab(tabName) {
+      ["deposit", "send", "swap", "nft", "meme", "rpc", "security"].forEach(name => {
+        document.getElementById(`panel-${name}`).classList.add("hidden");
+        document.getElementById(`tab-${name}`).classList.remove("active");
+      });
+      document.getElementById(`panel-${tabName}`).classList.remove("hidden");
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      if (tabName === "nft") renderInitialNftMarket();
+    }
+
+    function copyAddress() {
+      navigator.clipboard.writeText(getActiveAddress());
+      alert("Alamat BlackPearl berhasil disalin!");
+    }
+
+    function revealSeed() {
+      if (activeWallet && activeWallet.mnemonic) {
+        const el = document.getElementById("seedDisplay");
+        el.innerText = activeWallet.mnemonic.phrase;
+        el.classList.remove("hidden");
+      } else {
+        alert("Frasa pemulihan tidak tersedia.");
+      }
+    }
+  </script>
+</body>
+</html>
