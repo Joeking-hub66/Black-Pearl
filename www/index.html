@@ -1199,12 +1199,18 @@
 
     window.copyAddress = () => universalCopyText(getActiveAddress(), "Alamat disalin:\n" + getActiveAddress());
 
-    window.revealSeed = function() {
+        window.revealSeed = function() {
       if (!activeWallet || !activeWallet.mnemonic) return alert("12 kata tidak tersedia.");
       const p = activeWallet.mnemonic.phrase;
       const el = document.getElementById("seedDisplay");
       el.classList.remove("hidden");
-      el.innerHTML = `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">RAHASIA! Jangan bagikan 12 kata ini:</div><div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--accent);">${p}</div><button type="button" class="btn btn-primary" style="margin-top:8px;padding:9px;font-size:12px;" onclick="universalCopyText('${p}','12 kata pemulihan disalin!')">Salin 12 Kata</button>`;
+      el.innerHTML =
+        `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">RAHASIA! Jangan bagikan 12 kata ini:</div>` +
+        `<div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--accent);user-select:text;">${p}</div>` +
+        `<button type="button" id="btnCopySeedSafe" class="btn btn-primary" style="margin-top:8px;padding:9px;font-size:12px;">Salin 12 Kata</button>`;
+      document.getElementById("btnCopySeedSafe").onclick = () => {
+        universalCopyText(p, "12 kata pemulihan disalin! Simpan di tempat aman.");
+      };
     };
 
     const _origAuth = window.submitAuthSheet;
