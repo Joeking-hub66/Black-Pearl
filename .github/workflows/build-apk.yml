@@ -23,12 +23,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Buat Proyek Android
+      - name: Install Capacitor & Pasang Ikon APK Kustom
         run: |
           npm install
           npx cap init "BlackPearl" "id.my.papuachain.blackpearl" --web-dir www
           npx cap add android
           npx cap sync android
+          python3 -c '
+          import os, glob
+          from PIL import Image
+          if os.path.exists("www/logo-blackpearl.png"):
+              im = Image.open("www/logo-blackpearl.png").convert("RGBA")
+              for p in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
+                  s = Image.open(p).size
+                  im.resize(s, Image.LANCZOS).save(p)
+          '
 
       - name: Compile Debug APK
         run: |
