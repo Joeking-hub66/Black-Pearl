@@ -1181,6 +1181,73 @@
         }
       });
     })();
+          function universalCopyText(text, msg) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(clean).catch(() => {});
+      alert(msg || "Berhasil disalin!");
+    }
+
+    window.copyAddress = () => universalCopyText(getActiveAddress(), "Alamat disalin:\n" + getActiveAddress());
+
+    window.revealSeed = function() {
+      if (!activeWallet || !activeWallet.mnemonic) return alert("12 kata tidak tersedia.");
+      const p = activeWallet.mnemonic.phrase;
+      const el = document.getElementById("seedDisplay");
+      el.classList.remove("hidden");
+      el.innerHTML = `<div style="color:var(--red);font-size:11px;margin-bottom:5px;">RAHASIA! Jangan bagikan 12 kata ini:</div><div style="background:var(--bg);padding:9px;border-radius:8px;border:1px dashed var(--accent);">${p}</div><button type="button" class="btn btn-primary" style="margin-top:8px;padding:9px;font-size:12px;" onclick="universalCopyText('${p}','12 kata pemulihan disalin!')">Salin 12 Kata</button>`;
+    };
+
+    const _origAuth = window.submitAuthSheet;
+    window.submitAuthSheet = async function() {
+      const wasCreate = (sheetMode === "create");
+      await _origAuth();
+      if (wasCreate && activeWallet) { switchNav("settings"); revealSeed(); }
+    };
+
+    (function initFinalControls() {
+      const setBox = document.querySelector("#view-settings .panel-box");
+      if (setBox && !document.getElementById("btnDelVault")) {
+        const b = document.createElement("button");
+        b.id = "btnDelVault"; b.className = "btn btn-secondary";
+        b.style.cssText = "margin-top:10px;border:1px solid var(--red);color:var(--red);";
+        b.innerText = "Keluar & Hapus Brankas dari HP Ini";
+        b.onclick = () => {
+          if (!confirm("Pastikan 12 kata sudah disimpan! Yakin hapus brankas dari HP ini?")) return;
+          localStorage.removeItem("blackpearl_vault"); activeWallet = null; activeSolKeypair = null;
+          document.getElementById("unlockQuickBox").classList.add("hidden");
+          document.getElementById("walletScreen").classList.add("hidden");
+          document.getElementById("authScreen").classList.remove("hidden");
+        };
+        setBox.appendChild(b);
+      }
+      const pill = document.getElementById("walletAddressPill");
+      if (pill && !document.getElementById("btnRefBal")) {
+        const r = document.createElement("button");
+        r.id = "btnRefBal"; r.innerText = "↻";
+        r.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:28px;height:28px;cursor:pointer;font-weight:800;";
+        r.onclick = () => switchNetwork();
+        pill.insertAdjacentElement("afterend", r);
+      }
+      let lastBack = 0;
+      history.pushState({ bp: 1 }, "", window.location.href);
+      window.addEventListener("popstate", () => {
+        if (!document.getElementById("authSheet").classList.contains("hidden")) { history.pushState({ bp: 1 }, "", window.location.href); return closeAuthSheet(); }
+        if (document.getElementById("view-wallet").classList.contains("hidden") && activeWallet) { history.pushState({ bp: 1 }, "", window.location.href); return switchNav("wallet"); }
+        if (Date.now() - lastBack > 2200) { lastBack = Date.now(); history.pushState({ bp: 1 }, "", window.location.href); }
+        else { history.back(); }
+      });
+    })();
+          
   </script>
 </body>
 </html>
