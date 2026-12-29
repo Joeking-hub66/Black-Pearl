@@ -26,6 +26,7 @@ jobs:
       - name: Install Capacitor & Pasang Ikon APK Kustom
         run: |
           npm install
+          pip install pillow || pip3 install pillow
           npx cap init "BlackPearl" "id.my.papuachain.blackpearl" --web-dir www
           npx cap add android
           npx cap sync android
