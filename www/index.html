@@ -972,8 +972,17 @@
       }
     }
   </script>
-    <script>
-    // 1. Perbaikan fungsi kirim aset agar desimal token dihitung aman & akurat
+      <script>
+    // 1. Pastikan library ethers.js sudah siap sebelum membuat/membuka dompet
+    const _origSubmitAuth = window.submitAuthSheet;
+    window.submitAuthSheet = async function() {
+      if (typeof ethers === "undefined") {
+        return alert("Sedang memuat mesin kriptografi blockchain, tunggu 2 detik lalu tekan Lanjutkan kembali.");
+      }
+      return _origSubmitAuth();
+    };
+
+    // 2. Perbaikan kirim aset multi-chain dengan pembacaan desimal token yang aman
     window.sendAssetOnChain = async function() {
       const assetVal = document.getElementById("sendAssetSelect").value;
       const to = document.getElementById("sendTo").value.trim();
@@ -987,6 +996,7 @@
 
       try {
         if (net.type === "sol") {
+          if (typeof solanaWeb3 === "undefined") throw new Error("Modul Solana belum siap, periksa koneksi internet.");
           const conn = new solanaWeb3.Connection(net.rpc);
           const toPub = new solanaWeb3.PublicKey(to);
           const tx = new solanaWeb3.Transaction().add(
@@ -1023,21 +1033,77 @@
       }
     };
 
-    // 2. Tambahkan tombol Refresh Saldo di sebelah pill alamat dompet
-    (function addRefreshButton() {
-      const pill = document.getElementById("walletAddressPill");
-      if (!pill || document.getElementById("btnRefreshBal")) return;
-      const refBtn = document.createElement("button");
-      refBtn.id = "btnRefreshBal";
-      refBtn.innerText = "↻";
-      refBtn.title = "Segarkan Saldo";
-      refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:800;";
-      refBtn.onclick = () => switchNetwork();
-      pill.insertAdjacentElement("afterend", refBtn);
-    })();
+    // 3. Perbarui pembelian NFT agar otomatis menandai NFT terjual di Supabase
+    window.buyLiveNftItem = async function(idx) {
+      const item = (window._liveNftCache || [])[idx];
+      const net = NETWORKS[currentNetKey];
+      const st = document.getElementById("nftStatus");
+      if (!item) return;
 
-    // 3. Pengaman tombol Back Android agar kembali ke Beranda Dompet dulu sebelum keluar
-    (function lockAndroidBack() {
+      st.classList.remove("hidden");
+      st.innerText = `Memproses pembayaran on-chain untuk "${item.nft_name}"...`;
+
+      try {
+        const totalVal = Number(item.price_native);
+        const feeVal = totalVal * 0.015;
+        const sellerVal = totalVal - feeVal;
+        let finalHash = "";
+
+        if (net.type === "sol") {
+          const conn = new solanaWeb3.Connection(net.rpc);
+          const tx = new solanaWeb3.Transaction().add(
+            solanaWeb3.SystemProgram.transfer({
+              fromPubkey: activeSolKeypair.publicKey,
+              toPubkey: new solanaWeb3.PublicKey(item.seller_wallet),
+              lamports: Math.round(totalVal * 1e9)
+            })
+          );
+          finalHash = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
+        } else {
+          const provider = new ethers.JsonRpcProvider(net.rpc);
+          const signer = activeWallet.connect(provider);
+          const tx = await signer.sendTransaction({
+            to: item.seller_wallet,
+            value: ethers.parseEther(sellerVal.toFixed(6))
+          });
+          await tx.wait();
+          finalHash = tx.hash;
+
+          if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller_wallet.toLowerCase()) {
+            const txFee = await signer.sendTransaction({
+              to: DEVELOPER_FEE_RECIPIENT,
+              value: ethers.parseEther(feeVal.toFixed(6))
+            });
+            await txFee.wait();
+          }
+        }
+
+        await callSecureBpRpc("bp_rpc_mark_nft_sold", {
+          p_nft_id: item.id,
+          p_tx_hash: finalHash,
+          p_buyer_wallet: getActiveAddress()
+        });
+
+        st.innerText = `✅ Pembelian NFT "${item.nft_name}" Berhasil & Terverifikasi!`;
+        renderInitialNftMarket();
+        switchNetwork();
+      } catch (err) {
+        st.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+      }
+    };
+
+    // 4. Tombol Refresh Saldo & Pengaman Tombol Back Android
+    (function setupUiHelpers() {
+      const pill = document.getElementById("walletAddressPill");
+      if (pill && !document.getElementById("btnRefreshBal")) {
+        const refBtn = document.createElement("button");
+        refBtn.id = "btnRefreshBal";
+        refBtn.innerText = "↻";
+        refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:800;";
+        refBtn.onclick = () => switchNetwork();
+        pill.insertAdjacentElement("afterend", refBtn);
+      }
+
       history.pushState({ bp: 1 }, "", window.location.href);
       window.addEventListener("popstate", () => {
         history.pushState({ bp: 1 }, "", window.location.href);
@@ -1049,7 +1115,7 @@
         }
       });
     })();
-  </script>
+            </script>
   
 </body>
 </html>
