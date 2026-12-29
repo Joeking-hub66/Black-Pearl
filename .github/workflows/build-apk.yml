@@ -27,6 +27,7 @@ jobs:
         run: |
           npm install
           pip install pillow || pip3 install pillow
+          if [ -f "logo-blackpearl.png" ]; then cp logo-blackpearl.png www/logo-blackpearl.png; fi
           npx cap init "BlackPearl" "id.my.papuachain.blackpearl" --web-dir www
           npx cap add android
           npx cap sync android
