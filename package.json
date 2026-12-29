@@ -1,0 +1,15 @@
+{
+  "name": "blackpearl",
+  "version": "1.0.0",
+  "description": "BlackPearl Universal Multi-Chain Web3 & RWA Super-App",
+  "scripts": {
+    "build": "echo 'Web assets ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
