@@ -972,150 +972,111 @@
       }
     }
   </script>
-      <script>
-    // 1. Pastikan library ethers.js sudah siap sebelum membuat/membuka dompet
-    const _origSubmitAuth = window.submitAuthSheet;
+        <script>
+    // 1. Fungsi Salin Teks Universal (100% Jalan di Android WebView & Browser)
+    function universalCopyText(text, successMsg) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = clean;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0;";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).catch(() => {});
+      }
+      alert(successMsg || "Berhasil disalin ke clipboard!");
+    }
+
+    window.copyAddress = function() {
+      universalCopyText(getActiveAddress(), "Alamat dompet berhasil disalin!\n" + getActiveAddress());
+    };
+
+    // 2. Pastikan Library Kriptografi Siap + Tampilkan 12 Phrase Otomatis Saat Daftar Baru
     window.submitAuthSheet = async function() {
       if (typeof ethers === "undefined") {
         return alert("Sedang memuat mesin kriptografi blockchain, tunggu 2 detik lalu tekan Lanjutkan kembali.");
       }
-      return _origSubmitAuth();
-    };
+      const pin = document.getElementById("sheetPinInput").value.trim();
+      if (pin.length < 6) return alert("PIN keamanan minimal 6 karakter!");
 
-    // 2. Perbaikan kirim aset multi-chain dengan pembacaan desimal token yang aman
-    window.sendAssetOnChain = async function() {
-      const assetVal = document.getElementById("sendAssetSelect").value;
-      const to = document.getElementById("sendTo").value.trim();
-      const amount = document.getElementById("sendAmount").value.trim();
-      const statusEl = document.getElementById("sendStatus");
-      const net = NETWORKS[currentNetKey];
-
-      if (!amount || Number(amount) <= 0) return alert("Masukkan jumlah kirim yang valid!");
-      statusEl.classList.remove("hidden");
-      statusEl.innerText = "Menyiarkan transaksi ke blockchain...";
-
-      try {
-        if (net.type === "sol") {
-          if (typeof solanaWeb3 === "undefined") throw new Error("Modul Solana belum siap, periksa koneksi internet.");
-          const conn = new solanaWeb3.Connection(net.rpc);
-          const toPub = new solanaWeb3.PublicKey(to);
-          const tx = new solanaWeb3.Transaction().add(
-            solanaWeb3.SystemProgram.transfer({
-              fromPubkey: activeSolKeypair.publicKey,
-              toPubkey: toPub,
-              lamports: Math.round(Number(amount) * 1e9)
-            })
-          );
-          const sig = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
-          statusEl.innerHTML = `✅ SOL Terkirim! <a href="${net.explorer}${sig}" target="_blank" style="color:var(--accent);">Lihat Solscan ↗</a>`;
-        } else {
-          if (!ethers.isAddress(to)) throw new Error("Alamat tujuan EVM (0x...) tidak valid!");
-          const provider = new ethers.JsonRpcProvider(net.rpc);
-          const signer = activeWallet.connect(provider);
-          let tx;
-
-          if (assetVal === "NATIVE") {
-            tx = await signer.sendTransaction({ to: to, value: ethers.parseEther(amount) });
-          } else {
-            const contract = new ethers.Contract(assetVal, ERC20_ABI, signer);
-            const dec = await contract.decimals();
-            const parsedAmt = ethers.parseUnits(amount, dec);
-            tx = await contract.transfer(to, parsedAmt);
-          }
-
-          statusEl.innerHTML = `Menunggu konfirmasi jaringan...<br>${tx.hash}`;
-          await tx.wait();
-          statusEl.innerHTML = `✅ Berhasil Terkirim! <a href="${net.explorer}${tx.hash}" target="_blank" style="color:var(--accent);">Explorer ↗</a>`;
+      if (sheetMode === "unlock") {
+        const encryptedJson = localStorage.getItem("blackpearl_vault");
+        try {
+          activeWallet = await ethers.Wallet.fromEncryptedJson(encryptedJson, pin);
+          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+          closeAuthSheet();
+          openDashboard();
+        } catch (_) {
+          alert("PIN salah! Periksa kembali PIN perangkat Anda.");
         }
-        switchNetwork();
-      } catch (err) {
-        statusEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
-      }
-    };
-
-    // 3. Perbarui pembelian NFT agar otomatis menandai NFT terjual di Supabase
-    window.buyLiveNftItem = async function(idx) {
-      const item = (window._liveNftCache || [])[idx];
-      const net = NETWORKS[currentNetKey];
-      const st = document.getElementById("nftStatus");
-      if (!item) return;
-
-      st.classList.remove("hidden");
-      st.innerText = `Memproses pembayaran on-chain untuk "${item.nft_name}"...`;
-
-      try {
-        const totalVal = Number(item.price_native);
-        const feeVal = totalVal * 0.015;
-        const sellerVal = totalVal - feeVal;
-        let finalHash = "";
-
-        if (net.type === "sol") {
-          const conn = new solanaWeb3.Connection(net.rpc);
-          const tx = new solanaWeb3.Transaction().add(
-            solanaWeb3.SystemProgram.transfer({
-              fromPubkey: activeSolKeypair.publicKey,
-              toPubkey: new solanaWeb3.PublicKey(item.seller_wallet),
-              lamports: Math.round(totalVal * 1e9)
-            })
-          );
-          finalHash = await solanaWeb3.sendAndConfirmTransaction(conn, tx, [activeSolKeypair]);
-        } else {
-          const provider = new ethers.JsonRpcProvider(net.rpc);
-          const signer = activeWallet.connect(provider);
-          const tx = await signer.sendTransaction({
-            to: item.seller_wallet,
-            value: ethers.parseEther(sellerVal.toFixed(6))
-          });
-          await tx.wait();
-          finalHash = tx.hash;
-
-          if (feeVal > 0 && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== item.seller_wallet.toLowerCase()) {
-            const txFee = await signer.sendTransaction({
-              to: DEVELOPER_FEE_RECIPIENT,
-              value: ethers.parseEther(feeVal.toFixed(6))
-            });
-            await txFee.wait();
-          }
-        }
-
-        await callSecureBpRpc("bp_rpc_mark_nft_sold", {
-          p_nft_id: item.id,
-          p_tx_hash: finalHash,
-          p_buyer_wallet: getActiveAddress()
-        });
-
-        st.innerText = `✅ Pembelian NFT "${item.nft_name}" Berhasil & Terverifikasi!`;
-        renderInitialNftMarket();
-        switchNetwork();
-      } catch (err) {
-        st.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
-      }
-    };
-
-    // 4. Tombol Refresh Saldo & Pengaman Tombol Back Android
-    (function setupUiHelpers() {
-      const pill = document.getElementById("walletAddressPill");
-      if (pill && !document.getElementById("btnRefreshBal")) {
-        const refBtn = document.createElement("button");
-        refBtn.id = "btnRefreshBal";
-        refBtn.innerText = "↻";
-        refBtn.style.cssText = "margin-left:6px;background:var(--surface);border:1px solid var(--line);color:var(--accent);border-radius:50%;width:26px;height:26px;cursor:pointer;font-weight:800;";
-        refBtn.onclick = () => switchNetwork();
-        pill.insertAdjacentElement("afterend", refBtn);
+        return;
       }
 
-      history.pushState({ bp: 1 }, "", window.location.href);
-      window.addEventListener("popstate", () => {
-        history.pushState({ bp: 1 }, "", window.location.href);
-        const sheet = document.getElementById("authSheet");
-        if (sheet && !sheet.classList.contains("hidden")) return closeAuthSheet();
-        const wView = document.getElementById("view-wallet");
-        if (wView && wView.classList.contains("hidden") && activeWallet) {
-          switchNav("wallet");
+      if (sheetMode === "import") {
+        const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
+        const words = phrase.split(" ");
+        if (words.length !== 12 && words.length !== 24) {
+          return alert("Frasa pemulihan harus terdiri dari 12 atau 24 kata yang valid!");
         }
-      });
+        try {
+          const wallet = ethers.Wallet.fromPhrase(phrase);
+          await saveAndOpenVault(wallet, pin);
+        } catch (err) {
+          alert("12 kata pemulihan tidak valid: " + err.message);
+        }
+        return;
+      }
+
+      const wallet = ethers.Wallet.createRandom();
+      await saveAndOpenVault(wallet, pin);
+      switchNav("settings");
+      revealSeed();
+      alert("Dompet BlackPearl baru berhasil dibuat!\n\nPENTING: Segera salin dan simpan 12 kata pemulihan di layar ini. Jangan berikan kepada siapa pun.");
+    };
+
+    // 3. Perbaikan Tampilan 12 Phrase + Tombol Salin 12 Kata + Keluar/Ganti Akun
+    window.revealSeed = function() {
+      if (!activeWallet || !activeWallet.mnemonic) {
+        return alert("12 kata pemulihan tidak tersedia.");
+      }
+      const phrase = activeWallet.mnemonic.phrase;
+      const el = document.getElementById("seedDisplay");
+      el.classList.remove("hidden");
+      el.innerHTML =
+        `<div style="font-size:11px;color:var(--red);margin-bottom:6px;">RAHASIA! Siapa pun yang memiliki 12 kata ini dapat menguras aset Anda:</div>` +
+        `<div style="background:var(--bg);padding:10px;border-radius:8px;border:1px dashed var(--accent);line-height:1.6;user-select:text;">${phrase}</div>` +
+        `<button type="button" id="btnCopySeedNow" class="btn btn-primary" style="margin-top:8px;padding:10px;font-size:12px;">Salin 12 Kata Pemulihan</button>`;
+      document.getElementById("btnCopySeedNow").onclick = () => {
+        universalCopyText(phrase, "12 kata pemulihan berhasil disalin! Simpan di tempat offline yang aman.");
+      };
+    };
+
+    (function addLogoutAndResetVaultBtn() {
+      const setBox = document.querySelector("#view-settings .panel-box");
+      if (!setBox || document.getElementById("btnResetVaultFull")) return;
+      const rstBtn = document.createElement("button");
+      rstBtn.id = "btnResetVaultFull";
+      rstBtn.className = "btn btn-secondary";
+      rstBtn.style.cssText = "margin-top:10px;border:1px solid var(--red);color:var(--red);";
+      rstBtn.innerText = "Keluar & Hapus Brankas dari HP Ini";
+      rstBtn.onclick = () => {
+        if (!confirm("PERINGATAN KERAS!\n\nPastikan Anda SUDAH menyalin 12 kata pemulihan sebelum keluar.\nJika belum dicatat, aset di dompet ini tidak bisa dipulihkan lagi.\n\nYakin ingin keluar dan menghapus brankas dari HP ini?")) return;
+        localStorage.removeItem("blackpearl_vault");
+        activeWallet = null;
+        activeSolKeypair = null;
+        document.getElementById("unlockQuickBox").classList.add("hidden");
+        document.getElementById("walletScreen").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      };
+      setBox.appendChild(rstBtn);
     })();
-            </script>
-  
+          
 </body>
 </html>
