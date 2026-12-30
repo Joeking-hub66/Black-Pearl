@@ -611,9 +611,9 @@
       document.getElementById("authSheet").classList.add("hidden");
     }
 
-    async function submitAuthSheet() {
+        async function submitAuthSheet() {
+      const activeMode = window.sheetMode || sheetMode;
       const btn = document.getElementById("sheetSubmitBtn");
-      const origTxt = btn.innerText;
       if (typeof ethers === "undefined") {
         btn.innerText = "Memuat modul kriptografi...";
         btn.disabled = true;
@@ -715,14 +715,19 @@
     }
 
     function openDashboard() {
+        function openDashboard() {
       const sp = document.getElementById("splashScreen");
       if (sp) sp.remove();
       const auth = document.getElementById("authScreen");
       const dash = document.getElementById("walletScreen");
-      auth.classList.add("hidden");
-      auth.style.display = "none";
-      dash.classList.remove("hidden");
-      dash.style.display = "block";
+      if (auth) {
+        auth.classList.add("hidden");
+        auth.style.setProperty("display", "none", "important");
+      }
+      if (dash) {
+        dash.classList.remove("hidden");
+        dash.style.setProperty("display", "block", "important");
+      }
       switchNav("wallet");
       switchNetwork();
       window.scrollTo(0, 0);
