@@ -2061,41 +2061,22 @@
         alert("Aplikasi BlackPearl Anda sudah menggunakan versi paling baru!");
       }
     }
-
     window.addEventListener("load", async () => {
+      localStorage.removeItem("bp_ota_html_cache");
+      sessionStorage.removeItem("bp_ota_reloaded");
+
       loadSavedCustomNetworks();
       renderDappDirectory();
       renderAddressBookDropdown();
       setAppLanguage(localStorage.getItem("bp_app_lang") || "id");
       if (localStorage.getItem("blackpearl_vault")) {
-        document.getElementById("unlockQuickBox").style.display = "block";
-        document.getElementById("unlockQuickBox").classList.remove("hidden");
+        var uBox = document.getElementById("unlockQuickBox");
+        if (uBox) {
+          uBox.style.display = "block";
+          uBox.classList.remove("hidden");
+        }
       }
-
-      try {
-        const cached = localStorage.getItem("bp_ota_html_cache") || "";
-        const curLen = document.documentElement.outerHTML.length;
-        if (!sessionStorage.getItem("bp_ota_reloaded") && cached.includes("</html>") && Math.abs(cached.length - curLen) > 150) {
-          sessionStorage.setItem("bp_ota_reloaded", "1");
-          const baseHref = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
-          const injectedHtml = cached.replace("<head>", `<head><base href="${baseHref}">`);
-          const blob = new Blob([injectedHtml], { type: "text/html" });
-          window.location.replace(URL.createObjectURL(blob));
-          return;
-        }
-      } catch (_) {}
-
-      setTimeout(async () => {
-        const fresh = await fetchLatestOtaHtml();
-        if (fresh) {
-          const old = localStorage.getItem("bp_ota_html_cache") || "";
-          if (fresh !== old) {
-            localStorage.setItem("bp_ota_html_cache", fresh);
-          }
-        }
-      }, 2000);
     });
-    }
   </script>
 </body>
 </html>
