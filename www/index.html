@@ -563,32 +563,6 @@
     let currentCoinPage = 1, isFetchingMoreCoins = false, _searchTimer = null;
     let selectedNftDataUrl = "";
 
-    async function checkOtaLiveUpdate(manualClick) {
-      try {
-        const res = await fetch(OTA_GITHUB_RAW_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) {
-          if (manualClick) alert("Server OTA belum terhubung.");
-          return;
-        }
-        const latestHtml = await res.text();
-        if (!latestHtml.includes("</html>") || !latestHtml.includes("splashScreen") || latestHtml.length < 15000) return;
-        const cachedHtml = localStorage.getItem("bp_ota_html_cache") || "";
-        if (latestHtml !== cachedHtml) {
-          localStorage.setItem("bp_ota_html_cache", latestHtml);
-          if (manualClick) {
-            alert("✅ Pembaruan versi terbaru ditemukan! Memuat ulang...");
-            document.open();
-            document.write(latestHtml);
-            document.close();
-          }
-        } else if (manualClick) {
-          alert("Aplikasi BlackPearl Anda sudah menggunakan versi paling baru!");
-        }
-      } catch (e) {
-        if (manualClick) alert("Gagal memeriksa update: " + e.message);
-      }
-    }
-
          function deriveAccountByIndex(phrase, index) {
       return ethers.HDNodeWallet.fromPhrase(phrase, undefined, `m/44'/60'/0'/0/${index}`);
     }
@@ -597,8 +571,6 @@
       if (typeof solanaWeb3 === "undefined" || !w) return null;
       return solanaWeb3.Keypair.fromSeed(ethers.getBytes(w.privateKey).slice(0, 32));
     }
-
-    function openAuthSheet(mode) {
           function openAuthSheet(mode) {
       if (mode === "unlock" && !localStorage.getItem("blackpearl_vault")) {
         return alert("Belum ada dompet tersimpan di perangkat ini. Silakan Buat Dompet Baru atau Impor 12/24 Kata terlebih dahulu.");
