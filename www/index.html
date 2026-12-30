@@ -2094,6 +2094,161 @@
       }
     });
   </script>
+      <script>
+    (function initGlobalIdrConverter() {
+      let usdToIdr = 16200;
+      let nativeUsdPrice = 0;
+
+      async function refreshIdrAndNativeRates() {
+        try {
+          const net = typeof NETWORKS !== "undefined" ? NETWORKS[currentNetKey] : null;
+          const ids = ["tether", net && net.cgId ? net.cgId : "binancecoin"].join(",");
+          const url = "https:" + "//api.coingecko" + `.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,idr`;
+          const data = await (await fetch(url)).json();
+          if (data && data.tether && data.tether.idr) {
+            usdToIdr = Number(data.tether.idr);
+          }
+          if (net && net.cgId && data[net.cgId] && data[net.cgId].usd) {
+            nativeUsdPrice = Number(data[net.cgId].usd);
+          }
+        } catch (_) {}
+      }
+
+      function toIdrText(usdVal) {
+        const idr = Number(usdVal || 0) * usdToIdr;
+        if (!isFinite(idr) || idr <= 0) return "Rp 0";
+        if (idr < 1) return "Rp " + idr.toFixed(2);
+        return "Rp " + Math.round(idr).toLocaleString("id-ID");
+      }
+
+      function parseDollarNumber(rawText) {
+        const m = String(rawText || "").match(/\$\s*([0-9.,]+)/);
+        if (!m) return 0;
+        let numStr = m[1];
+        if (numStr.includes(",") && numStr.includes(".")) {
+          if (numStr.lastIndexOf(",") > numStr.lastIndexOf(".")) {
+            numStr = numStr.replace(/\./g, "").replace(",", ".");
+          } else {
+            numStr = numStr.replace(/,/g, "");
+          }
+        } else if (numStr.includes(",")) {
+          const parts = numStr.split(",");
+          numStr = parts[parts.length - 1].length === 3 ? numStr.replace(/,/g, "") : numStr.replace(",", ".");
+        } else if (numStr.includes(".")) {
+          const parts = numStr.split(".");
+          if (parts.length > 2 || parts[parts.length - 1].length === 3) {
+            numStr = numStr.replace(/\./g, "");
+          }
+        }
+        return parseFloat(numStr) || 0;
+      }
+
+      function attachLiveInputHelper(inputId, mode) {
+        const inp = document.getElementById(inputId);
+        if (!inp || inp.dataset.idrBound) return;
+        inp.dataset.idrBound = "1";
+        const hint = document.createElement("div");
+        hint.className = "bp-idr-hint";
+        hint.style.cssText = "font-size:11px;color:var(--muted);margin:-4px 0 8px 4px;font-weight:600;";
+        hint.innerText = "≈ $0.00 • Rp 0";
+        inp.insertAdjacentElement("afterend", hint);
+
+        const updateHint = () => {
+          const qty = parseFloat(inp.value) || 0;
+          if (qty <= 0) {
+            hint.innerText = "≈ $0.00 • Rp 0";
+            return;
+          }
+          let usd = 0;
+          if (mode === "USDT") {
+            usd = qty;
+          } else {
+            const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "";
+            const cachedCoin = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
+              c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
+            );
+            const rateUsd = cachedCoin ? Number(cachedCoin.current_price || 0) : nativeUsdPrice;
+            usd = qty * rateUsd;
+          }
+          hint.innerText = `≈ $${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })} • ${toIdrText(usd)}`;
+        };
+        inp.addEventListener("input", updateHint);
+      }
+
+      function scanAndInjectIdrBadges() {
+        const usdBal = document.getElementById("usdEstBalance");
+        if (usdBal && usdBal.innerText.includes("$") && !usdBal.innerText.includes("Rp")) {
+          const val = parseDollarNumber(usdBal.innerText);
+          usdBal.innerText = usdBal.innerText.replace(/(\$\s*[0-9.,]+\s*USD)/, `$1 (${toIdrText(val)})`);
+        }
+
+        const pairPrice = document.getElementById("livePairPrice");
+        if (pairPrice && pairPrice.innerText.includes("$")) {
+          const val = parseDollarNumber(pairPrice.innerText);
+          let sub = document.getElementById("livePairIdrSub");
+          if (!sub) {
+            sub = document.createElement("div");
+            sub.id = "livePairIdrSub";
+            sub.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;";
+            pairPrice.insertAdjacentElement("afterend", sub);
+          }
+          sub.innerText = toIdrText(val);
+        }
+
+        document.querySelectorAll("#assetListContainer .coin-row, #nftMarketGrid .nft-card").forEach(card => {
+          if (card.querySelector(".bp-auto-idr")) return;
+          const text = card.innerText || "";
+          if (text.includes("$")) {
+            const val = parseDollarNumber(text);
+            if (val > 0) {
+              const target = card.querySelector("div:last-child") || card;
+              const badge = document.createElement("div");
+              badge.className = "bp-auto-idr";
+              badge.style.cssText = "font-size:10.5px;color:var(--muted);margin:1px 0 3px;";
+              badge.innerText = toIdrText(val);
+              const chgEl = target.querySelector(".chg-badge");
+              if (chgEl) target.insertBefore(badge, chgEl);
+              else target.appendChild(badge);
+            }
+          } else if (card.classList.contains("nft-card")) {
+            const m = text.match(/([0-9.,]+)\s+[A-Z]{2,6}/);
+            if (m) {
+              const qty = parseFloat(m[1].replace(/,/g, "")) || 0;
+              const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "";
+              const cachedCoin = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
+                c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
+              );
+              const usd = qty * (cachedCoin ? Number(cachedCoin.current_price || 0) : nativeUsdPrice);
+              if (usd > 0) {
+                const badge = document.createElement("div");
+                badge.className = "bp-auto-idr";
+                badge.style.cssText = "font-size:10.5px;color:var(--muted);margin-bottom:4px;";
+                badge.innerText = `≈ $${usd.toFixed(2)} • ${toIdrText(usd)}`;
+                const btn = card.querySelector("button");
+                if (btn) card.insertBefore(badge, btn);
+              }
+            }
+          }
+        });
+
+        attachLiveInputHelper("sendAmount", "NATIVE");
+        attachLiveInputHelper("swapAmount", "NATIVE");
+        attachLiveInputHelper("realEarnAmt", "USDT");
+        attachLiveInputHelper("loanColAmt", "NATIVE");
+        attachLiveInputHelper("loanBorrowAmt", "USDT");
+        attachLiveInputHelper("nftPriceIn", "NATIVE");
+      }
+
+      window.addEventListener("load", async () => {
+        await refreshIdrAndNativeRates();
+        scanAndInjectIdrBadges();
+        const obs = new MutationObserver(() => scanAndInjectIdrBadges());
+        obs.observe(document.body, { childList: true, subtree: true });
+        setInterval(refreshIdrAndNativeRates, 60000);
+      });
+    })();
+                </script>
+    
 </body>
 </html>
 
