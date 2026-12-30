@@ -1,22 +1,25 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <script>
-    (function bootOtaLatestVersion() {
+  <script>
+    window.addEventListener("load", function() {
       try {
-        if (window.__BP_OTA_BOOTED__) return;
+        if (sessionStorage.getItem("bp_ota_reloaded")) return;
         const cached = localStorage.getItem("bp_ota_html_cache") || "";
-        const currentLen = document.documentElement.innerHTML.length;
-        if (cached && cached.includes("</html>") && cached.length > 8000 && Math.abs(cached.length - currentLen) > 120) {
-          window.__BP_OTA_BOOTED__ = true;
+        if (cached && (!cached.includes("splashScreen") || !cached.includes("logo-blackpearl.png"))) {
+          localStorage.removeItem("bp_ota_html_cache");
+          return;
+        }
+        const currentHtml = document.documentElement.outerHTML;
+        if (cached && cached.includes("</html>") && cached.length > 15000 && Math.abs(cached.length - currentHtml.length) > 150) {
+          sessionStorage.setItem("bp_ota_reloaded", "1");
           document.open();
           document.write(cached);
           document.close();
         }
       } catch (_) {}
-    })();
-    </script>
-  
+    });
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlackPearl — Web3 Multi-Chain Wallet</title>
@@ -185,9 +188,11 @@
       0%, 100% { transform: scale(0.95); opacity: 0.7; }
       50% { transform: scale(1.08); opacity: 1; }
     }
-  <body>
-  <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:#000000;display:flex;align-items:center;justify-content:center;transition:opacity 0.45s ease;">
-    <img src="logo-blackpearl.png" alt="Black Pearl Wallet" style="width:240px;height:240px;object-fit:contain;" />
+  </style>
+</head>
+<body>
+  <div id="splashScreen" style="position:fixed;inset:0;z-index:9999;background:#000000;display:flex;align-items:center;justify-content:center;transition:opacity 0.45s ease;">
+    <img src="logo-blackpearl.png" alt="Black Pearl Wallet" style="width:240px;height:240px;object-fit:contain;display:block;" />
   </div>
   <script>
     setTimeout(function() {
@@ -1968,13 +1973,20 @@
       if (stBtns[5]) stBtns[5].innerText = t.resetVault;
     }
 
-    async function syncSilentOtaFromGitHub() {
+        async function syncSilentOtaFromGitHub() {
       try {
-        const rawUrl = "https://githubusercontent.com" + Date.now();
+        const rawUrl =
+          "https:" +
+          "https://githubusercontent.com" +
+          "Joeking-hub66/" +
+          "Black-Pearl/" +
+          "main/" +
+          "www/index.html?t=" +
+          Date.now();
         const res = await fetch(rawUrl, { cache: "no-store" });
         if (!res.ok) return;
         const html = await res.text();
-        if (html.includes("</html>") && html.length > 8000) {
+        if (html.includes("</html>") && html.includes("splashScreen") && html.length > 15000) {
           const oldCache = localStorage.getItem("bp_ota_html_cache") || "";
           if (html !== oldCache) {
             localStorage.setItem("bp_ota_html_cache", html);
@@ -1982,12 +1994,10 @@
         }
       } catch (_) {}
     }
-
     window.addEventListener("DOMContentLoaded", () => {
       setAppLanguage(localStorage.getItem("bp_app_lang") || "id");
       setTimeout(syncSilentOtaFromGitHub, 2500);
     });
   </script>
-      
 </body>
 </html>
