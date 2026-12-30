@@ -14,7 +14,7 @@
       if (pinIn) pinIn.value = "";
       var impGrp = document.getElementById("sheetImportGroup");
       if (impGrp) impGrp.classList.toggle("hidden", mode !== "import");
-      document.getElementById("sheetTitle").innerText = mode === "unlock" ? "Buka Brankas BlackPearl" : (mode === "import" ? "Impor 12 / 24 Kata" : "Buat Dompet Baru");
+      document.getElementById("sheetTitle").innerText = mode === "unlock" ? "Buka Akun BlackPearl" : (mode === "import" ? "Impor 12 / 24 Kata" : "Buat Dompet Baru");
       document.getElementById("sheetSub").innerText = mode === "unlock" ? "Masukkan PIN perangkat Anda." : (mode === "import" ? "Kompatibel dengan PAPUA-CHAIN, MetaMask, Trust, OKX & Phantom." : "Buat PIN lokal (min. 6 karakter).");
       document.getElementById("sheetSubmitBtn").innerText = mode === "unlock" ? "Buka Dompet" : (mode === "import" ? "Pulihkan & Buka" : "Buat Dompet Sekarang");
       document.getElementById("authSheet").classList.remove("hidden");
@@ -230,7 +230,7 @@
         <div id="sheetImportGroup" class="hidden" style="margin-bottom:10px;">
           <textarea id="importPhrase" rows="3" placeholder="Tempel 12 atau 24 kata pemulihan..."></textarea>
         </div>
-        <input type="password" id="sheetPinInput" placeholder="Masukkan PIN Keamanan (Min. 6 karakter)" style="margin-bottom:12px;" />
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" id="sheetPinInput" placeholder="Masukkan PIN Angka (Min. 6 digit)" style="margin-bottom:12px;letter-spacing:3px;font-size:16px;" />
         <button id="sheetSubmitBtn" class="btn btn-primary" onclick="submitAuthSheet()">Lanjutkan</button>
       </div>
     </div>
@@ -484,7 +484,7 @@
         <div id="seedDisplay" class="status hidden" style="color:var(--accent);font-weight:700;margin-bottom:12px;"></div>
         <button class="btn btn-secondary" style="margin-bottom:10px;color:var(--green);" onclick="checkOtaLiveUpdate(true)">Cek Update Aplikasi (OTA Live)</button>
         <button class="btn btn-secondary" style="margin-bottom:10px;" onclick="lockWallet()">Kunci Aplikasi</button>
-        <button class="btn btn-secondary" style="color:var(--red);" onclick="resetVaultComplete()">Keluar &amp; Hapus Brankas dari HP Ini</button>
+        <button class="btn btn-secondary" style="color:var(--red);" onclick="resetVaultComplete()">Keluar &amp; Hapus Akun dari HP Ini</button>
       </div>
 
       <nav class="bottom-nav">
@@ -506,7 +506,7 @@
         </button>
         <button class="bnav-btn" id="nav-settings" onclick="switchNav('settings')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-          <span>Brankas</span>
+          <span>Setting</span>
         </button>
       </nav>
     </div>
@@ -630,7 +630,7 @@
       sheetMode = mode;
       document.getElementById("sheetPinInput").value = "";
       document.getElementById("sheetImportGroup").classList.toggle("hidden", mode !== "import");
-      document.getElementById("sheetTitle").innerText = mode === "unlock" ? "Buka Brankas BlackPearl" : (mode === "import" ? "Impor 12 / 24 Kata" : "Buat Dompet Baru");
+      document.getElementById("sheetTitle").innerText = mode === "unlock" ? "Buka Akun BlackPearl" : (mode === "import" ? "Impor 12 / 24 Kata" : "Buat Dompet Baru");
       document.getElementById("sheetSub").innerText = mode === "unlock" ? "Masukkan PIN perangkat Anda." : (mode === "import" ? "Kompatibel dengan PAPUA-CHAIN, MetaMask, Trust, OKX & Phantom." : "Buat PIN lokal (min. 6 karakter).");
       document.getElementById("sheetSubmitBtn").innerText = mode === "unlock" ? "Buka Dompet" : (mode === "import" ? "Pulihkan & Buka" : "Buat Dompet Sekarang");
       document.getElementById("authSheet").classList.remove("hidden");
@@ -1855,7 +1855,7 @@
     }
 
     function resetVaultComplete() {
-      if (!confirm("Pastikan 12 kata sudah disimpan! Yakin keluar & hapus brankas dari HP ini?")) return;
+      if (!confirm("Pastikan 12 kata sudah disimpan! Yakin keluar & hapus Akun dari HP ini?")) return;
       localStorage.removeItem("blackpearl_vault");
       localStorage.removeItem("bp_acc_count");
       lockWallet();
@@ -1907,11 +1907,11 @@
         tabAll: "Semua Koin Dunia", tabMy: "Aset Saya", tabEarn: "Staking & Loan", tabStocks: "Saham AS", tabBonds: "Obligasi", tabFiat: "Fiat/IDR",
         searchCoin: "Cari koin dunia (BTC, ETH, SOL, PEPE, DOGE...)",
         importToken: "+ Import Token Kustom (Kontrak 0x...)",
-        navWallet: "Pasar & Dompet", navTrade: "Trading", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Brankas",
+        navWallet: "Pasar & Dompet", navTrade: "Trading", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Setting",
         buyLong: "BELI / LONG", sellShort: "JUAL / SHORT", execBuy: "Eksekusi Beli Sekarang",
         copyAddr: "Salin Alamat Dompet", sendNow: "Kirim Sekarang", maxBal: "Gunakan Saldo Maksimal (MAX)",
         revealSeed: "Tampilkan 12 Kata Pemulihan", exportPk: "Export Private Key Akun Ini",
-        checkOta: "Cek Update Aplikasi (OTA Live)", lockApp: "Kunci Aplikasi", resetVault: "Keluar & Hapus Brankas dari HP Ini"
+        checkOta: "Cek Update Aplikasi (OTA Live)", lockApp: "Kunci Aplikasi", resetVault: "Keluar & Hapus Akun dari HP Ini"
       },
       en: {
         heroDesc: "Unified Multi-Chain Web3 Wallet & Trading Terminal for all global crypto assets.",
@@ -1920,11 +1920,11 @@
         tabAll: "All World Coins", tabMy: "My Assets", tabEarn: "Staking & Loan", tabStocks: "US Stocks", tabBonds: "Bonds", tabFiat: "Fiat/IDR",
         searchCoin: "Search global coins (BTC, ETH, SOL, PEPE, DOGE...)",
         importToken: "+ Import Custom Token (0x... Contract)",
-        navWallet: "Market & Wallet", navTrade: "Trade", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Vault",
+        navWallet: "Market & Wallet", navTrade: "Trade", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Setting",
         buyLong: "BUY / LONG", sellShort: "SELL / SHORT", execBuy: "Execute Buy Now",
         copyAddr: "Copy Wallet Address", sendNow: "Send Now", maxBal: "Use Maximum Balance (MAX)",
         revealSeed: "Show 12 Recovery Words", exportPk: "Export Account Private Key",
-        checkOta: "Check App Update (OTA Live)", lockApp: "Lock Application", resetVault: "Logout & Wipe Vault from Device"
+        checkOta: "Check App Update (OTA Live)", lockApp: "Lock Application", resetVault: "Logout & Wipe Account from Device"
       },
       zh: {
         heroDesc: "面向全球所有加密资产的一体化多链 Web3 钱包与交易终端。",
@@ -2444,6 +2444,167 @@
       });
     })();
   </script>
+      <script>
+    (function forceGlobalLiveIdrEverywhere() {
+      let liveUsdIdr = 16250;
+      let liveNativeUsd = 0;
+
+      async function updateLiveRates() {
+        try {
+          const net = (typeof NETWORKS !== "undefined" && typeof currentNetKey !== "undefined") ? NETWORKS[currentNetKey] : null;
+          const cgIds = ["tether", net && net.cgId ? net.cgId : "binancecoin"].join(",");
+          const res = await fetch("https:" + "//api.coingecko" + `.com/api/v3/simple/price?ids=${cgIds}&vs_currencies=usd,idr`);
+          const data = await res.json();
+          if (data && data.tether && data.tether.idr) {
+            liveUsdIdr = Number(data.tether.idr);
+          }
+          if (net && net.cgId && data[net.cgId] && data[net.cgId].usd) {
+            liveNativeUsd = Number(data[net.cgId].usd);
+          }
+        } catch (_) {
+          try {
+            const fx = await (await fetch("https:" + "//open.er-api" + ".com/v6/latest/USD")).json();
+            if (fx && fx.rates && fx.rates.IDR) liveUsdIdr = Number(fx.rates.IDR);
+          } catch (_) {}
+        }
+        renderAllIdrLabels();
+      }
+
+      function formatRp(usdVal) {
+        const val = Number(usdVal || 0) * liveUsdIdr;
+        if (!isFinite(val) || val <= 0) return "Rp 0";
+        if (val < 1) return "Rp " + val.toFixed(2);
+        return "Rp " + Math.round(val).toLocaleString("id-ID");
+      }
+
+      function extractUsdFromText(txt) {
+        const match = String(txt || "").match(/\$\s*([0-9.,]+)/);
+        if (!match) return 0;
+        let s = match[1];
+        if (s.includes(",") && s.includes(".")) {
+          s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+        } else if (s.includes(",")) {
+          const p = s.split(",");
+          s = p[p.length - 1].length === 3 ? s.replace(/,/g, "") : s.replace(",", ".");
+        } else if (s.includes(".")) {
+          const p = s.split(".");
+          if (p.length > 2 || p[p.length - 1].length === 3) s = s.replace(/\./g, "");
+        }
+        return parseFloat(s) || 0;
+      }
+
+      function getCurrentNativeUsdPrice() {
+        if (liveNativeUsd > 0) return liveNativeUsd;
+        const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "BNB";
+        const found = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
+          c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
+        );
+        return found ? Number(found.current_price || 0) : 0;
+      }
+
+      function bindInputLiveConverter(inputId, isUsdt) {
+        const inp = document.getElementById(inputId);
+        if (!inp || inp.dataset.liveRpReady) return;
+        inp.dataset.liveRpReady = "1";
+
+        const badge = document.createElement("div");
+        badge.className = "bp-input-rp-live";
+        badge.style.cssText = "font-size:11px;color:var(--accent);margin:-4px 0 9px 4px;font-weight:600;";
+        badge.innerText = "≈ $0.00 • Rp 0";
+        inp.insertAdjacentElement("afterend", badge);
+
+        const recalc = () => {
+          const qty = parseFloat(inp.value) || 0;
+          if (qty <= 0) {
+            badge.innerText = "≈ $0.00 • Rp 0";
+            return;
+          }
+          const usd = isUsdt ? qty : qty * getCurrentNativeUsdPrice();
+          badge.innerText = `≈ $${usd.toLocaleString("en-US", { maximumFractionDigits: 2 })} • ${formatRp(usd)}`;
+        };
+        inp.addEventListener("input", recalc);
+        inp.addEventListener("change", recalc);
+      }
+
+      function renderAllIdrLabels() {
+        // 1. Saldo Utama Dashboard
+        const usdEst = document.getElementById("usdEstBalance");
+        if (usdEst && usdEst.innerText.includes("$")) {
+          const usdVal = extractUsdFromText(usdEst.innerText);
+          let mainRp = document.getElementById("mainHeroIdrLine");
+          if (!mainRp) {
+            mainRp = document.createElement("div");
+            mainRp.id = "mainHeroIdrLine";
+            mainRp.style.cssText = "font-size:12.5px;color:var(--accent);font-weight:700;margin-top:3px;";
+            usdEst.insertAdjacentElement("afterend", mainRp);
+          }
+          mainRp.innerText = `≈ ${formatRp(usdVal)}`;
+        }
+
+        // 2. Harga Live di Tab Trading / Grafik
+        const pairPrice = document.getElementById("livePairPrice");
+        if (pairPrice && pairPrice.innerText.includes("$")) {
+          const pUsd = extractUsdFromText(pairPrice.innerText);
+          let pairRp = document.getElementById("livePairIdrLine");
+          if (!pairRp) {
+            pairRp = document.createElement("div");
+            pairRp.id = "livePairIdrLine";
+            pairRp.style.cssText = "font-size:11px;color:var(--accent);font-weight:700;";
+            pairPrice.insertAdjacentElement("afterend", pairRp);
+          }
+          pairRp.innerText = formatRp(pUsd);
+        }
+
+        // 3. Daftar Koin Dunia, Aset Saya, Saham, Obligasi & NFT Market
+        document.querySelectorAll("#assetListContainer .coin-row, #nftMarketGrid .nft-card").forEach(el => {
+          const txt = el.innerText || "";
+          let rpTag = el.querySelector(".bp-row-idr-tag");
+          if (txt.includes("$")) {
+            const u = extractUsdFromText(txt);
+            if (!rpTag) {
+              rpTag = document.createElement("div");
+              rpTag.className = "bp-row-idr-tag";
+              rpTag.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;margin:1px 0 3px;";
+              const rightCol = el.querySelector("div:last-child") || el;
+              const chg = rightCol.querySelector(".chg-badge");
+              if (chg) rightCol.insertBefore(rpTag, chg);
+              else rightCol.appendChild(rpTag);
+            }
+            rpTag.innerText = formatRp(u);
+          } else if (el.classList.contains("nft-card")) {
+            const m = txt.match(/([0-9.,]+)\s+[A-Z]{2,6}/);
+            if (m) {
+              const qty = parseFloat(m[1].replace(/,/g, "")) || 0;
+              const u = qty * getCurrentNativeUsdPrice();
+              if (!rpTag) {
+                rpTag = document.createElement("div");
+                rpTag.className = "bp-row-idr-tag";
+                rpTag.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:4px;";
+                const btn = el.querySelector("button");
+                if (btn) el.insertBefore(rpTag, btn);
+              }
+              rpTag.innerText = `≈ $${u.toFixed(2)} • ${formatRp(u)}`;
+            }
+          }
+        });
+
+        // 4. Kolom Input di Kirim, Swap, Staking/Earn, Loan & NFT
+        bindInputLiveConverter("sendAmount", false);
+        bindInputLiveConverter("swapAmount", false);
+        bindInputLiveConverter("realEarnAmt", true);
+        bindInputLiveConverter("loanColAmt", false);
+        bindInputLiveConverter("loanBorrowAmt", true);
+        bindInputLiveConverter("nftPriceIn", false);
+      }
+
+      setTimeout(updateLiveRates, 800);
+      setInterval(updateLiveRates, 45000);
+      const observer = new MutationObserver(() => renderAllIdrLabels());
+      if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    })();
+            </script>
     
 </body>
 </html>
