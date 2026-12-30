@@ -2265,9 +2265,6 @@
       const IDRX_BSC = "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22";
       const PCS_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
 
-      // Isi API Key produksi Anda di sini jika sudah mendaftar akun Partner Onramper / Transak
-      const ONRAMPER_API_KEY = "pk_prod_01HET800000000000000000000";
-
       window.openEmbeddedRampWidget = function(mode) {
         const addr = getActiveAddress();
         if (!addr) return alert("Buka dompet Anda terlebih dahulu!");
@@ -2281,14 +2278,16 @@
         } else {
           const isSell = mode === "SELL";
           title.innerText = isSell ? "Off-Ramp — Cairkan Kripto ke Bank / E-Wallet" : "On-Ramp — Deposit / Beli Kripto";
-          const cryptoCode = currentNetKey === "sol" ? "SOL" : (currentNetKey === "bsc" ? "BNB_BSC" : "USDT_BSC");
-          const baseBuy = "https:" + "//buy.onramper" + ".com/";
-          const baseSell = "https:" + "//sell.onramper" + ".com/";
-          const targetBase = isSell ? baseSell : baseBuy;
-          frame.src = `${targetBase}?apiKey=${ONRAMPER_API_KEY}&mode=${isSell ? "sell" : "buy"}&defaultFiat=IDR&defaultCrypto=${cryptoCode}&wallets=${cryptoCode}:${encodeURIComponent(addr)}&themeName=dark`;
+          const netMap = { bsc: "bsc", eth: "ethereum", pol: "polygon", arb: "arbitrum", op: "optimism", base: "base", avax: "avaxcchain", sol: "solana" };
+          const cryptoMap = { bsc: "BNB", eth: "ETH", pol: "POL", arb: "ETH", op: "ETH", base: "ETH", avax: "AVAX", sol: "SOL" };
+          const netSlug = netMap[currentNetKey] || "bsc";
+          const coinSlug = cryptoMap[currentNetKey] || "USDT";
+          const trBase = "https:" + "//global.transak" + ".com/";
+          frame.src = `${trBase}?productsAvailed=${isSell ? "SELL" : "BUY"}&fiatCurrency=IDR&network=${netSlug}&cryptoCurrencyCode=${coinSlug}&walletAddress=${encodeURIComponent(addr)}&themeColor=F5B800`;
         }
         modal.classList.remove("hidden");
       };
+
 
       window.closeEmbeddedRampWidget = function() {
         document.getElementById("rampWidgetModal").classList.add("hidden");
