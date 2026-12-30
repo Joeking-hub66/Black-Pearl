@@ -1985,7 +1985,18 @@
       }
     };
   </script>
-
+  <script>
+    // Otomatis sembunyikan layar login begitu masuk dashboard agar tidak terbelah dua
+    setInterval(function() {
+      var auth = document.getElementById("authScreen");
+      var main = document.getElementById("mainApp");
+      if (auth && main && !main.classList.contains("hidden") && !auth.classList.contains("hidden")) {
+        auth.classList.add("hidden");
+        auth.style.display = "none";
+      }
+    }, 200);
+  </script>
+  
 </body>
 </html>
 
