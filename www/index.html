@@ -2248,6 +2248,155 @@
       });
     })();
                 </script>
+  <div id="rampWidgetModal" class="sheet-backdrop hidden" style="align-items:center;padding:12px;">
+    <div style="width:100%;max-width:430px;height:84vh;background:#0D0F14;border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#161922;">
+        <b id="rampWidgetTitle" style="font-size:13.5px;color:var(--accent);">BlackPearl Fiat Gateway</b>
+        <button type="button" onclick="closeEmbeddedRampWidget()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <iframe id="rampWidgetFrame" style="flex:1;width:100%;border:0;background:#0D0F14;" allow="camera;microphone;payment;clipboard-write"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function initEmbeddedOnOffRampSystem() {
+      const WBNB_BSC = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+      const USDT_BSC = "0x55d398326f99059fF775485246999027B3197955";
+      const IDRX_BSC = "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22";
+      const PCS_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+
+      // Isi API Key produksi Anda di sini jika sudah mendaftar akun Partner Onramper / Transak
+      const ONRAMPER_API_KEY = "pk_prod_01HET800000000000000000000";
+
+      window.openEmbeddedRampWidget = function(mode) {
+        const addr = getActiveAddress();
+        if (!addr) return alert("Buka dompet Anda terlebih dahulu!");
+        const modal = document.getElementById("rampWidgetModal");
+        const frame = document.getElementById("rampWidgetFrame");
+        const title = document.getElementById("rampWidgetTitle");
+
+        if (mode === "IDRX") {
+          title.innerText = "IDRX — Deposit & Cairkan ke Bank Indonesia";
+          frame.src = "https:" + "//idrx" + ".co/id/redeem?address=" + encodeURIComponent(addr);
+        } else {
+          const isSell = mode === "SELL";
+          title.innerText = isSell ? "Off-Ramp — Cairkan Kripto ke Bank / E-Wallet" : "On-Ramp — Deposit / Beli Kripto";
+          const cryptoCode = currentNetKey === "sol" ? "SOL" : (currentNetKey === "bsc" ? "BNB_BSC" : "USDT_BSC");
+          const baseBuy = "https:" + "//buy.onramper" + ".com/";
+          const baseSell = "https:" + "//sell.onramper" + ".com/";
+          const targetBase = isSell ? baseSell : baseBuy;
+          frame.src = `${targetBase}?apiKey=${ONRAMPER_API_KEY}&mode=${isSell ? "sell" : "buy"}&defaultFiat=IDR&defaultCrypto=${cryptoCode}&wallets=${cryptoCode}:${encodeURIComponent(addr)}&themeName=dark`;
+        }
+        modal.classList.remove("hidden");
+      };
+
+      window.closeEmbeddedRampWidget = function() {
+        document.getElementById("rampWidgetModal").classList.add("hidden");
+        document.getElementById("rampWidgetFrame").src = "about:blank";
+        switchNetwork();
+      };
+
+      window.swapPapuaToTargetDirect = async function(targetType) {
+        const amtStr = (document.getElementById("papuaCashoutAmt") || {}).value || "";
+        const st = document.getElementById("papuaCashoutStatus");
+        if (!amtStr || Number(amtStr) <= 0) return alert("Masukkan jumlah $PAPUA yang ingin dikonversi!");
+        if (currentNetKey !== "bsc") return alert("Pindahkan jaringan di kanan atas ke BNB Smart Chain (BSC) terlebih dahulu.");
+
+        const isIdrx = targetType === "IDRX";
+        const targetAddr = isIdrx ? IDRX_BSC : USDT_BSC;
+        const targetLabel = isIdrx ? "IDRX (Rupiah On-Chain)" : "USDT";
+        const path = isIdrx ? [PAPUA_CA, WBNB_BSC, USDT_BSC, IDRX_BSC] : [PAPUA_CA, WBNB_BSC, USDT_BSC];
+
+        st.classList.remove("hidden");
+        st.innerText = `Menghitung kurs $PAPUA -> ${targetLabel} di PancakeSwap...`;
+
+        try {
+          const provider = new ethers.JsonRpcProvider(NETWORKS.bsc.rpc);
+          const signer = activeWallet.connect(provider);
+          const papua = new ethers.Contract(PAPUA_CA, ERC20_ABI, signer);
+          const targetToken = new ethers.Contract(targetAddr, ERC20_ABI, signer);
+          const router = new ethers.Contract(PCS_ROUTER, DEX_ROUTER_ABI, signer);
+
+          const [inDec, outDec] = await Promise.all([papua.decimals(), targetToken.decimals()]);
+          const inWei = ethers.parseUnits(amtStr.trim(), inDec);
+
+          const allow = await papua.allowance(activeWallet.address, PCS_ROUTER);
+          if (allow < inWei) {
+            st.innerText = "Menyetujui akses kontrak $PAPUA (Approve)...";
+            await (await papua.approve(PCS_ROUTER, ethers.MaxUint256)).wait();
+          }
+
+          const amounts = await router.getAmountsOut(inWei, path);
+          const rawOut = amounts[amounts.length - 1];
+          const minOut = (rawOut * 90n) / 100n;
+          const estOut = parseFloat(ethers.formatUnits(rawOut, outDec));
+
+          st.innerText = `Menukar ${amtStr} $PAPUA menjadi ±${estOut.toLocaleString("id-ID", { maximumFractionDigits: 2 })} ${targetLabel}...`;
+          const deadline = Math.floor(Date.now() / 1000) + 1200;
+          const multiHopAbi = [
+            "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
+          ];
+          const swapRouter = new ethers.Contract(PCS_ROUTER, multiHopAbi, signer);
+          const tx = await swapRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+            inWei, minOut, path, activeWallet.address, deadline
+          );
+          await tx.wait();
+
+          if (isIdrx) {
+            const saved = getSavedCustomTokens();
+            if (!saved.some(t => t.address.toLowerCase() === IDRX_BSC.toLowerCase() && t.chain === "bsc")) {
+              saved.push({ symbol: "IDRX", name: "Indonesian Rupiah Token", address: IDRX_BSC, chain: "bsc" });
+              localStorage.setItem("bp_custom_tokens", JSON.stringify(saved));
+            }
+            st.innerHTML =
+              `✅ <b>Konversi ke IDRX Berhasil!</b> ±Rp ${Math.round(estOut).toLocaleString("id-ID")} IDRX masuk ke dompet.<br><br>` +
+              `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="openEmbeddedRampWidget('IDRX')">Buka Widget Pencairan IDRX ke Bank ↗</button>`;
+          } else {
+            const estIdr = Math.round(estOut * 16200).toLocaleString("id-ID");
+            st.innerHTML =
+              `✅ <b>Konversi Berhasil!</b> ±${estOut.toFixed(2)} USDT (≈ Rp ${estIdr}) masuk ke dompet.<br><br>` +
+              `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="openEmbeddedRampWidget('SELL')">Buka Widget Off-Ramp Cairkan USDT ↗</button>`;
+          }
+          switchNetwork();
+        } catch (e) {
+          st.innerText = "❌ Gagal Konversi $PAPUA: " + (e.shortMessage || e.message);
+        }
+      };
+
+      function injectEmbeddedRampCard() {
+        const box = document.getElementById("assetListContainer");
+        if (!box || currentCat !== "defi" || document.getElementById("papuaCashoutCard")) return;
+
+        const card = document.createElement("div");
+        card.id = "papuaCashoutCard";
+        card.className = "clean-section";
+        card.innerHTML =
+          `<div class="sub-card" style="border-color:rgba(245,184,0,0.35);">` +
+            `<b style="font-size:14.5px;color:var(--accent);display:block;margin-bottom:6px;">Widget Deposit &amp; Off-Ramp Rupiah (In-App)</b>` +
+            `<p class="muted" style="margin:0 0 10px;">Beli kripto dengan Rupiah atau cairkan aset langsung ke rekening bank tanpa keluar dari aplikasi.</p>` +
+            `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">` +
+              `<button type="button" class="btn btn-green" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('BUY')">+ Deposit / Beli</button>` +
+              `<button type="button" class="btn btn-primary" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('SELL')">Cairkan (Off-Ramp)</button>` +
+            `</div>` +
+            `<button type="button" class="btn btn-secondary" style="padding:10px;font-size:12px;margin-bottom:12px;color:var(--green);" onclick="openEmbeddedRampWidget('IDRX')">Widget IDRX (Tukar Rupiah Bank Lokal)</button>` +
+            `<hr style="border-color:var(--line);margin:10px 0;">` +
+            `<b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">Konversi Instan $PAPUA → IDRX / USDT</b>` +
+            `<input type="number" id="papuaCashoutAmt" step="any" placeholder="Jumlah $PAPUA (misal: 10000)" style="margin-bottom:8px;" />` +
+            `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">` +
+              `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="swapPapuaToTargetDirect('IDRX')">Tukar ke IDRX (Rp)</button>` +
+              `<button type="button" class="btn btn-secondary" style="padding:10px;font-size:12px;" onclick="swapPapuaToTargetDirect('USDT')">Tukar ke USDT</button>` +
+            `</div>` +
+            `<div id="papuaCashoutStatus" class="status hidden"></div>` +
+          `</div>`;
+        box.prepend(card);
+      }
+
+      window.addEventListener("load", () => {
+        const obs = new MutationObserver(() => injectEmbeddedRampCard());
+        obs.observe(document.body, { childList: true, subtree: true });
+      });
+    })();
+  </script>
     
 </body>
 </html>
