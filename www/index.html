@@ -80,53 +80,169 @@
   </style>
 </head>
 <body>
-    <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center, #0E1118 0%, #000000 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.6s ease;">
-    <div class="bp-stage">
-      <div class="bp-ambient-glow"></div>
-      <div class="bp-pearl-sphere">
-        <div class="bp-pearl-sheen"></div>
+      <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center, #0F131A 0%, #050608 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.6s ease;overflow:hidden;">
+    <!-- Latar Grid Tipis ala Web3 -->
+    <div class="bp-grid-bg"></div>
+
+    <!-- Panggung Utama Logo 3D -->
+    <div class="bp-logo-stage">
+      <div class="bp-aura-glow"></div>
+      <!-- Cincin Orbit Berputar -->
+      <div class="bp-orbit-ellipse e1"></div>
+      <div class="bp-orbit-ellipse e2"></div>
+
+      <!-- Gambar Logo 3D BP + Mutiara Asli Anda (Terpotong Bulat Bersih Tanpa Teks Bawah) -->
+      <div class="bp-emblem-wrap">
+        <img src="logo-blackpearl.png" alt="BP" class="bp-emblem-img" />
+        <!-- Kilau Cahaya Berputar di Atas Mutiara -->
+        <div class="bp-pearl-glint"></div>
       </div>
-      <svg class="bp-wrap-svg" viewBox="0 0 220 220">
-        <defs>
-          <linearGradient id="bpGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FDE68A" />
-            <stop offset="50%" stop-color="#D4AF37" />
-            <stop offset="100%" stop-color="#785A12" />
-          </linearGradient>
-          <linearGradient id="bpSilverGrad" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FFFFFF" />
-            <stop offset="50%" stop-color="#94A3B8" />
-            <stop offset="100%" stop-color="#334155" />
-          </linearGradient>
-        </defs>
-        <path class="bp-ribbon-b" d="M 35 160 C 10 90, 85 20, 125 65 C 155 98, 95 115, 130 140 C 165 165, 95 205, 55 155" fill="none" stroke="url(#bpGoldGrad)" stroke-width="5.5" stroke-linecap="round" />
-        <path class="bp-ribbon-p" d="M 185 60 C 210 130, 135 200, 95 155 C 65 122, 135 105, 100 75 C 65 45, 145 25, 175 85" fill="none" stroke="url(#bpSilverGrad)" stroke-width="5" stroke-linecap="round" />
-      </svg>
     </div>
+
+    <!-- Tulisan BLACK PEARL Muncul dari Kedalaman Gelap -->
     <div class="bp-deep-title">BLACK PEARL</div>
-    <div class="bp-deep-sub">MULTI-CHAIN VAULT</div>
+    <div class="bp-deep-sub">
+      <span class="bp-line-decor"></span>
+      <span>WEB3 CRYPTO WALLET</span>
+      <span class="bp-line-decor"></span>
+    </div>
   </div>
+
   <style>
-    .bp-stage { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; }
-    .bp-ambient-glow { position: absolute; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(212,175,55,0.22) 0%, transparent 70%); animation: bpPulseGlow 2.8s ease-in-out infinite; }
-    .bp-pearl-sphere { position: relative; width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #4B5563 0%, #1F2430 28%, #090B10 68%, #000000 100%); box-shadow: inset -12px -12px 24px rgba(0,0,0,0.95), inset 6px 6px 14px rgba(255,255,255,0.18), 0 0 30px rgba(0,0,0,0.9); overflow: hidden; animation: bpPearlSpawn 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, bpPearlSpin 4s linear infinite; }
-    .bp-pearl-sheen { position: absolute; top: -20%; left: -30%; width: 160%; height: 140%; background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.14) 15%, transparent 35%, rgba(212,175,55,0.12) 55%, transparent 75%); animation: bpSheenRotate 3s linear infinite; }
-    .bp-wrap-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.85)); }
-    .bp-ribbon-b { stroke-dasharray: 420; stroke-dashoffset: 420; animation: bpSlitherIn 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards, bpWaveFloat 3s ease-in-out 1.8s infinite; }
-    .bp-ribbon-p { stroke-dasharray: 420; stroke-dashoffset: -420; animation: bpSlitherInRev 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s forwards, bpWaveFloatRev 3s ease-in-out 1.95s infinite; }
-    .bp-deep-title { margin-top: 18px; font-size: 22px; font-weight: 800; color: #F8FAFC; opacity: 0; transform: scale(0.72); letter-spacing: 12px; filter: blur(8px); text-shadow: 0 0 24px rgba(255,255,255,0.25); animation: bpEmergeFromDark 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards; }
-    .bp-deep-sub { margin-top: 6px; font-size: 10px; font-weight: 700; color: #94A3B8; opacity: 0; letter-spacing: 5px; animation: bpSubFade 1s ease 1.5s forwards; }
-    @keyframes bpPearlSpawn { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-    @keyframes bpPearlSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes bpSheenRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
-    @keyframes bpSlitherIn { to { stroke-dashoffset: 0; } }
-    @keyframes bpSlitherInRev { to { stroke-dashoffset: 0; } }
-    @keyframes bpWaveFloat { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(4deg) scale(1.03); } }
-    @keyframes bpWaveFloatRev { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(-4deg) scale(1.03); } }
-    @keyframes bpEmergeFromDark { 0% { opacity: 0; transform: scale(0.72); letter-spacing: 12px; filter: blur(8px); } 100% { opacity: 1; transform: scale(1); letter-spacing: 4.5px; filter: blur(0px); } }
-    @keyframes bpSubFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 0.85; transform: translateY(0); } }
-    @keyframes bpPulseGlow { 0%, 100% { transform: scale(0.95); opacity: 0.6; } 50% { transform: scale(1.12); opacity: 1; } }
+    .bp-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 75%);
+    }
+    .bp-logo-stage {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 800px;
+    }
+    .bp-aura-glow {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(148,163,184,0.22) 0%, rgba(212,175,55,0.12) 45%, transparent 70%);
+      animation: bpAuraPulse 3s ease-in-out infinite;
+    }
+    .bp-emblem-wrap {
+      position: relative;
+      width: 205px;
+      height: 205px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bpEmblemEntrance 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, bpEmblemSway 3.5s ease-in-out 1.4s infinite;
+    }
+    .bp-emblem-img {
+      width: 148%;
+      height: 148%;
+      object-fit: cover;
+      object-position: center 36%;
+      filter: contrast(1.08) brightness(1.05);
+    }
+    .bp-pearl-glint {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.24) 15%, transparent 35%, rgba(165,243,252,0.16) 55%, transparent 75%);
+      mix-blend-mode: screen;
+      animation: bpPearlGlintSpin 3.2s linear infinite;
+      pointer-events: none;
+    }
+    .bp-orbit-ellipse {
+      position: absolute;
+      width: 225px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(203,213,225,0.35);
+      pointer-events: none;
+    }
+    .bp-orbit-ellipse.e1 {
+      animation: bpOrbit1 4s linear infinite;
+    }
+    .bp-orbit-ellipse.e2 {
+      border-color: rgba(232,197,168,0.35);
+      animation: bpOrbit2 4.5s linear infinite;
+    }
+    .bp-deep-title {
+      margin-top: 10px;
+      font-size: 23px;
+      font-weight: 800;
+      color: #F8FAFC;
+      opacity: 0;
+      letter-spacing: 12px;
+      filter: blur(8px);
+      text-shadow: 0 2px 18px rgba(255,255,255,0.22);
+      animation: bpEmergeFromDark 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+    }
+    .bp-deep-sub {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      opacity: 0;
+      letter-spacing: 4px;
+      animation: bpSubFade 1s ease 1.3s forwards;
+    }
+    .bp-line-decor {
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #64748B, transparent);
+    }
+
+    @keyframes bpEmblemEntrance {
+      0% { opacity: 0; transform: scale(0.55) rotate(-18deg); filter: blur(6px); }
+      70% { opacity: 1; transform: scale(1.04) rotate(3deg); filter: blur(0px); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes bpEmblemSway {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      33% { transform: scale(1.03) rotate(2.5deg); }
+      66% { transform: scale(1.02) rotate(-2.5deg); }
+    }
+    @keyframes bpPearlGlintSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes bpOrbit1 {
+      0% { transform: rotate(-28deg) scale(0.96); }
+      50% { transform: rotate(-22deg) scale(1.04); }
+      100% { transform: rotate(-28deg) scale(0.96); }
+    }
+    @keyframes bpOrbit2 {
+      0% { transform: rotate(28deg) scale(1.04); }
+      50% { transform: rotate(22deg) scale(0.96); }
+      100% { transform: rotate(28deg) scale(1.04); }
+    }
+    @keyframes bpEmergeFromDark {
+      0% { opacity: 0; transform: scale(0.72); letter-spacing: 12px; filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1); letter-spacing: 4.5px; filter: blur(0px); }
+    }
+    @keyframes bpSubFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 0.9; transform: translateY(0); }
+    }
+    @keyframes bpAuraPulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.65; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
   </style>
+
   <script>
     setTimeout(function() {
       var sp = document.getElementById("splashScreen");
