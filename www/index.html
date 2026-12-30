@@ -2605,6 +2605,94 @@
       }
     })();
             </script>
+      <script>
+    (function initDeveloperFeeDashboard() {
+      const DEV_ADDR = "0x47d5dd20b255ba53cef455abefd11120f441c806";
+      const MONITOR_CHAINS = [
+        { key: "bsc", label: "BNB Smart Chain", sym: "BNB", cg: "binancecoin", exp: "https:" + "//bscscan" + ".com/address/" },
+        { key: "eth", label: "Ethereum", sym: "ETH", cg: "ethereum", exp: "https:" + "//etherscan" + ".io/address/" },
+        { key: "base", label: "Base Network", sym: "ETH", cg: "ethereum", exp: "https:" + "//basescan" + ".org/address/" },
+        { key: "arb", label: "Arbitrum One", sym: "ETH", cg: "ethereum", exp: "https:" + "//arbiscan" + ".io/address/" },
+        { key: "pol", label: "Polygon POS", sym: "POL", cg: "matic-network", exp: "https:" + "//polygonscan" + ".com/address/" },
+        { key: "avax", label: "Avalanche", sym: "AVAX", cg: "avalanche-2", exp: "https:" + "//snowtrace" + ".io/address/" }
+      ];
+
+      window.refreshDeveloperFeeReport = async function() {
+        const listBox = document.getElementById("devFeeChainList");
+        const totalBox = document.getElementById("devFeeTotalIdr");
+        if (!listBox || !totalBox) return;
+        listBox.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">Memindai saldo fee di 6 jaringan...</div>`;
+
+        try {
+          const pRes = await fetch("https:" + "//api.coingecko" + ".com/api/v3/simple/price?ids=binancecoin,ethereum,matic-network,avalanche-2&vs_currencies=usd,idr");
+          const prices = await pRes.json();
+
+          let grandUsd = 0;
+          let grandIdr = 0;
+          let html = "";
+
+          for (const ch of MONITOR_CHAINS) {
+            try {
+              const provider = new ethers.JsonRpcProvider(NETWORKS[ch.key].rpc);
+              const rawBal = await provider.getBalance(DEV_ADDR);
+              const bal = parseFloat(ethers.formatEther(rawBal));
+              const usdRate = prices[ch.cg]?.usd || 0;
+              const idrRate = prices[ch.cg]?.idr || 0;
+              const usdVal = bal * usdRate;
+              const idrVal = bal * idrRate;
+              grandUsd += usdVal;
+              grandIdr += idrVal;
+
+              html +=
+                `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">` +
+                  `<div>` +
+                    `<b style="font-size:12.5px;">${ch.label}</b>` +
+                    `<div class="muted" style="font-size:10.5px;"><a href="${ch.exp}${DEV_ADDR}" style="color:var(--accent);">Cek Explorer ↗</a></div>` +
+                  `</div>` +
+                  `<div style="text-align:right;">` +
+                    `<b style="font-size:12.5px;">${bal.toFixed(5)} ${ch.sym}</b>` +
+                    `<div class="muted" style="font-size:10.5px;">$${usdVal.toFixed(2)} • Rp ${Math.round(idrVal).toLocaleString("id-ID")}</div>` +
+                  `</div>` +
+                `</div>`;
+            } catch (_) {}
+          }
+
+          listBox.innerHTML = html || `<div class="muted">Gagal memuat jaringan.</div>`;
+          totalBox.innerText = `Total Estimasi Fee: $${grandUsd.toFixed(2)} (≈ Rp ${Math.round(grandIdr).toLocaleString("id-ID")})`;
+        } catch (e) {
+          listBox.innerHTML = `<div class="muted" style="color:var(--red);">Gagal memuat kurs: ${e.message}</div>`;
+        }
+      };
+
+      function injectDevPanelIfOwner() {
+        const settingsView = document.getElementById("view-settings");
+        if (!settingsView || typeof activeWallet === "undefined" || !activeWallet) return;
+        if (activeWallet.address.toLowerCase() !== DEV_ADDR.toLowerCase()) return;
+        if (document.getElementById("devFeePanelCard")) return;
+
+        const panel = document.createElement("div");
+        panel.id = "devFeePanelCard";
+        panel.className = "sub-card";
+        panel.style.cssText = "border-color:rgba(245,184,0,0.45);margin-bottom:14px;";
+        panel.innerHTML =
+          `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+            `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
+            `<button type="button" class="pill-btn" style="padding:4px 10px;font-size:11px;color:var(--accent);" onclick="refreshDeveloperFeeReport()">↻ Refresh</button>` +
+          `</div>` +
+          `<div id="devFeeTotalIdr" style="font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:8px;">Total Estimasi Fee: $0.00 (Rp 0)</div>` +
+          `<div id="devFeeChainList"></div>` +
+          `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">` +
+            `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="switchNav('send')">Kirim ke Bursa ↗</button>` +
+            `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="switchAssetCategory('defi')">Cairkan IDR ↗</button>` +
+          `</div>`;
+        settingsView.prepend(panel);
+        refreshDeveloperFeeReport();
+      }
+
+      const obs = new MutationObserver(() => injectDevPanelIfOwner());
+      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    })();
+      </script>
     
 </body>
 </html>
