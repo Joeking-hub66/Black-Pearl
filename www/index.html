@@ -192,7 +192,7 @@
           document.getElementById("unlockQuickBox").style.display = "none";
         }
       </script>
-
+    </div>
     <div id="authSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeAuthSheet()">
       <div class="sheet-box">
         <div style="width:38px;height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:0 auto 14px;"></div>
@@ -611,9 +611,10 @@
       document.getElementById("authSheet").classList.add("hidden");
     }
 
-        async function submitAuthSheet() {
+     async function submitAuthSheet() {
       const activeMode = window.sheetMode || sheetMode;
       const btn = document.getElementById("sheetSubmitBtn");
+      const origTxt = btn.innerText;
       if (typeof ethers === "undefined") {
         btn.innerText = "Memuat modul kriptografi...";
         btn.disabled = true;
@@ -629,8 +630,20 @@
       }
       const pin = document.getElementById("sheetPinInput").value.trim();
       if (pin.length < 6) return alert("PIN minimal 6 karakter!");
-
-      if (sheetMode === "unlock") {
+      if (activeMode === "unlock") {
+        try {
+          const w = await ethers.Wallet.fromEncryptedJson(localStorage.getItem("blackpearl_vault"), pin);
+          rootMnemonicPhrase = w.mnemonic ? w.mnemonic.phrase : "";
+          currentAccountIndex = 0;
+          activeWallet = rootMnemonicPhrase ? deriveAccountByIndex(rootMnemonicPhrase, 0) : w;
+          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
+          rebuildAccountDropdown();
+          closeAuthSheet();
+          openDashboard();
+        } catch (_) { alert("PIN salah!"); }
+        return;
+      }
+      if (activeMode === "import"){
         try {
           const w = await ethers.Wallet.fromEncryptedJson(localStorage.getItem("blackpearl_vault"), pin);
           rootMnemonicPhrase = w.mnemonic ? w.mnemonic.phrase : "";
@@ -713,8 +726,6 @@
       const net = NETWORKS[currentNetKey];
       return (net.type === "sol" && activeSolKeypair) ? activeSolKeypair.publicKey.toBase58() : (activeWallet ? activeWallet.address : "");
     }
-
-    function openDashboard() {
         function openDashboard() {
       const sp = document.getElementById("splashScreen");
       if (sp) sp.remove();
@@ -1550,7 +1561,7 @@
       } catch (err) {
         st.innerText = "❌ Gagal Mint NFT: " + (err.shortMessage || err.message);
       }
-
+    }
     async function buyLiveNftItem(idx) {
       const item = (window._liveNftCache || [])[idx], net = NETWORKS[currentNetKey], st = document.getElementById("nftStatus");
       if (!item) return;
@@ -2082,7 +2093,6 @@
         }
       }
     });
-    }
   </script>
 </body>
 </html>
