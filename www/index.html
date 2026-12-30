@@ -106,12 +106,12 @@
     }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 12px; }
-          .btn { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; background: var(--surface-2); color: var(--text); }
-    .btn:active { transform: scale(0.98); background: #1E222D; }
-    .btn-primary { background: #1C202B; border-color: rgba(255,255,255,0.16); color: #FFFFFF; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); }
-    .btn-green { background: rgba(0,192,135,0.16); border-color: rgba(0,192,135,0.4); color: var(--green); }
-    .btn-red { background: rgba(255,77,106,0.16); border-color: rgba(255,77,106,0.4); color: var(--red); }
+    .btn { width: 100%; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: 0.15s; background: #14171F; color: #FFFFFF; letter-spacing: 0.2px; }
+    .btn:active { transform: scale(0.985); background: #1E2330; }
+    .btn-primary { background: #1E222D; border-color: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+    .btn-secondary { background: #111319; border-color: rgba(255, 255, 255, 0.1); color: #D1D5DB; }
+    .btn-green { background: #1A1E29; border-color: rgba(245, 184, 0, 0.45); color: #F5B800; }
+    .btn-red { background: #161922; border-color: rgba(255, 255, 255, 0.16); color: #E5E7EB; }
     input, select, textarea { width: 100%; max-width: 100%; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); padding: 12px 14px; border-radius: 14px; font-size: 13.5px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 10px; gap: 4px; position: sticky; top: 0; left: 0; width: 100%; max-width: 100%; background: rgba(0,0,0,0.94); backdrop-filter: blur(16px); z-index: 90; border-bottom: 1px solid var(--line); }
@@ -143,7 +143,7 @@
     .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
     .nft-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
     .nft-img { width: 100%; height: 115px; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
-        #splashScreen {
+            #splashScreen {
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -151,14 +151,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 0 16px;
       opacity: 1;
       transition: opacity 0.9s ease;
     }
     #splashLogoImg {
-      width: 245px;
-      height: 245px;
+      width: 92vw;
+      max-width: 410px;
+      height: auto;
       object-fit: contain;
       display: block;
+      margin-top: -12vh;
       animation: bpPearlFloat 2.6s ease-in-out infinite;
     }
     #splashScreen.zoom-exit {
@@ -176,6 +179,7 @@
       0% { transform: translateY(-6px) scale(1); opacity: 1; }
       100% { transform: translateY(0px) scale(0.35); opacity: 0; }
     }
+
   </style>
 </head>
 <body>
@@ -207,12 +211,12 @@
           <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
         </select>
       </div>
-      <div style="margin-top:10px;">
-        <img src="logo-blackpearl.png" style="width:185px;height:185px;object-fit:contain;border-radius:28px;margin:0 auto 14px;display:block;" />
-        <p class="muted" style="font-size:14px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Multi-Chain &amp; Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.</p>
+            <div style="margin-top:-24px;">
+        <img src="logo-blackpearl.png" style="width:84vw;max-width:340px;height:auto;object-fit:contain;border-radius:24px;margin:0 auto 10px;display:block;" />
+        <p class="muted" style="font-size:13.5px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Multi-Chain &amp; Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.</p>
       </div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-        <div id="unlockQuickBox"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Masuk ke Dompet Tersimpan 🔓</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div id="unlockQuickBox"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Masuk ke Wallet Tersimpan</button></div>
         <button class="btn btn-primary" onclick="openAuthSheet('create')">Buat Dompet Baru</button>
         <button class="btn btn-secondary" onclick="openAuthSheet('import')">Impor 12 / 24 Kata Pemulihan</button>
       </div>
@@ -2402,11 +2406,22 @@
         quoteTimer = setTimeout(async () => {
           const fromSym = document.getElementById("bpDexFromToken").value;
           const toSym = document.getElementById("bpDexToToken").value;
-          const amtStr = document.getElementById("bpDexAmountIn").value.trim();
+          const rawStr = document.getElementById("bpDexAmountIn").value.trim().replace(",", ".");
           const outBox = document.getElementById("bpDexAmountOut");
           const routeLbl = document.getElementById("bpDexRouteInfo");
-          if (fromSym === toSym) { outBox.value = ""; routeLbl.innerText = "Pilih dua aset berbeda."; return; }
-          if (!amtStr || Number(amtStr) <= 0) { outBox.value = ""; routeLbl.innerText = `Rute: ${fromSym} → ${toSym} (Fee 0.80%)`; return; }
+
+          if (fromSym === toSym) {
+            outBox.value = "";
+            routeLbl.innerText = "Pilih dua aset yang berbeda.";
+            return;
+          }
+          const amtNum = parseFloat(rawStr);
+          if (!rawStr || isNaN(amtNum) || amtNum <= 0) {
+            outBox.value = "";
+            routeLbl.innerText = `Rute: ${fromSym} → ${toSym} (Fee 0.80%)`;
+            return;
+          }
+
           outBox.value = "Menghitung...";
           try {
             const provider = new ethers.JsonRpcProvider(NETWORKS.bsc.rpc);
@@ -2414,20 +2429,51 @@
             const path = getSwapPath(fromSym, toSym);
             const inDec = DEX_TOKENS[fromSym].isNative ? 18 : await (new ethers.Contract(DEX_TOKENS[fromSym].address, ERC20_ABI, provider)).decimals();
             const outDec = DEX_TOKENS[toSym].isNative ? 18 : await (new ethers.Contract(DEX_TOKENS[toSym].address, ERC20_ABI, provider)).decimals();
-            const netIn = (ethers.parseUnits(amtStr, inDec) * BigInt(10000 - FEE_BPS)) / 10000n;
+            const netIn = (ethers.parseUnits(rawStr, inDec) * BigInt(10000 - FEE_BPS)) / 10000n;
             const amounts = await router.getAmountsOut(netIn, path);
             const outVal = parseFloat(ethers.formatUnits(amounts[amounts.length - 1], outDec));
             outBox.value = outVal < 0.01 ? outVal.toFixed(6) : outVal.toLocaleString("en-US", { maximumFractionDigits: 4 });
-            routeLbl.innerText = `Rute Optimal: ${path.length - 1} Hop • Bersih setelah fee 0.80%`;
-          } catch (_) { outBox.value = "0.00"; routeLbl.innerText = "Likuiditas belum cukup."; }
+            routeLbl.innerText = `Rute Optimal: PancakeSwap V2 (${path.length - 1} Hop) • Bersih setelah fee 0.80%`;
+          } catch (_) {
+            // Fallback ke harga pool live DexScreener (mendukung PancakeSwap V3 / Four.meme / Flap.sh)
+            try {
+              const dsRes = await fetch("https:" + "//api.dexscreener" + `.com/latest/dex/tokens/${PAPUA_CA}`);
+              const dsData = await dsRes.json();
+              const pair = (dsData.pairs || [])[0];
+              const papuaPriceUsd = pair ? parseFloat(pair.priceUsd || 0) : 0;
+              const papuaPriceNative = pair ? parseFloat(pair.priceNative || 0) : 0;
+              const bnbUsd = papuaPriceNative > 0 ? (papuaPriceUsd / papuaPriceNative) : 600;
+              const idrRate = 16250;
+
+              const usdRates = {
+                PAPUA: papuaPriceUsd,
+                BNB: bnbUsd,
+                USDT: 1,
+                IDRX: 1 / idrRate
+              };
+
+              if (usdRates[fromSym] > 0 && usdRates[toSym] > 0) {
+                const netAmt = amtNum * (1 - FEE_BPS / 10000);
+                const usdTotal = netAmt * usdRates[fromSym];
+                const estOut = usdTotal / usdRates[toSym];
+                outBox.value = estOut < 0.01 ? estOut.toFixed(6) : estOut.toLocaleString("en-US", { maximumFractionDigits: 2 });
+                routeLbl.innerText = `Estimasi Live: ≈ $${usdTotal.toFixed(2)} (Rp ${Math.round(usdTotal * idrRate).toLocaleString("id-ID")}) • Fee 0.80%`;
+              } else {
+                outBox.value = "0.00";
+                routeLbl.innerText = "Pasangan belum memiliki harga pasar.";
+              }
+            } catch (e2) {
+              outBox.value = "0.00";
+              routeLbl.innerText = "Gagal memuat kuotasi harga.";
+            }
+          }
         }, 350);
       };
 
       window.executeBpDexSwap = async function() {
         const fromSym = document.getElementById("bpDexFromToken").value;
         const toSym = document.getElementById("bpDexToToken").value;
-        const amtStr = document.getElementById("bpDexAmountIn").value.trim();
-        const st = document.getElementById("bpDexStatus");
+        const amtStr = document.getElementById("bpDexAmountIn").value.trim().replace(",", ".");        const st = document.getElementById("bpDexStatus");
         if (fromSym === toSym || !amtStr || Number(amtStr) <= 0) return alert("Lengkapi jumlah & aset yang berbeda!");
         if (currentNetKey !== "bsc") { document.getElementById("networkSelect").value = "bsc"; await switchNetwork(); }
         st.classList.remove("hidden");
