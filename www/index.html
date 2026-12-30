@@ -2023,44 +2023,82 @@
       if (stBtns.item(4)) stBtns.item(4).innerText = t.lockApp;
       if (stBtns.item(5)) stBtns.item(5).innerText = t.resetVault;
           }
-          async function syncSilentOtaFromGitHub() {
-      try {
-        const rawUrl = OTA_GITHUB_RAW_URL + "?t=" + Date.now();
-        const res = await fetch(rawUrl, { cache: "no-store" });
-        if (!res.ok) return;
-        const html = await res.text();
-        if (html.includes("</html>") && html.includes("splashScreen") && html.length > 15000) {
-          const oldCache = localStorage.getItem("bp_ota_html_cache") || "";
-          if (html !== oldCache) {
-            localStorage.setItem("bp_ota_html_cache", html);
+              const OTA_CDN_URL =
+      "https:" +
+      "//cdn.jsdelivr" +
+      ".net/gh/Joeking-hub66/Black-Pearl@main/www/index.html";
+
+    async function fetchLatestOtaHtml() {
+      const urls = [
+        OTA_CDN_URL + "?t=" + Date.now(),
+        OTA_GITHUB_RAW_URL + "?t=" + Date.now()
+      ];
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const res = await fetch(urls[i], { cache: "no-store" });
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt.includes("</html>") && txt.includes("splashScreen") && txt.length > 15000) {
+              return txt;
+            }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
+      return "";
     }
 
-    window.addEventListener("load", () => {
-      try {
-        if (!sessionStorage.getItem("bp_ota_reloaded")) {
-          const cached = localStorage.getItem("bp_ota_html_cache") || "";
-          const curLen = document.documentElement.outerHTML.length;
-          if (cached.includes("</html>") && cached.includes("splashScreen") && Math.abs(cached.length - curLen) > 150) {
-            sessionStorage.setItem("bp_ota_reloaded", "1");
-            document.open();
-            document.write(cached);
-            document.close();
-            return;
-          }
+    async function checkOtaLiveUpdate(manualClick) {
+      if (manualClick) alert("Memeriksa pembaruan terbaru dari server...");
+      const latestHtml = await fetchLatestOtaHtml();
+      if (!latestHtml) {
+        if (manualClick) alert("Gagal terhubung ke server OTA. Periksa koneksi internet.");
+        return;
+      }
+      const cachedHtml = localStorage.getItem("bp_ota_html_cache") || "";
+      if (latestHtml !== cachedHtml) {
+        localStorage.setItem("bp_ota_html_cache", latestHtml);
+        if (manualClick) {
+          alert("✅ Versi baru ditemukan! Aplikasi akan memuat ulang sekarang.");
+          sessionStorage.removeItem("bp_ota_reloaded");
+          window.location.reload();
         }
-      } catch (_) {}
+      } else if (manualClick) {
+        alert("Aplikasi BlackPearl Anda sudah menggunakan versi paling baru!");
+      }
+    }
 
+    window.addEventListener("load", async () => {
       loadSavedCustomNetworks();
       renderDappDirectory();
       renderAddressBookDropdown();
       setAppLanguage(localStorage.getItem("bp_app_lang") || "id");
       if (localStorage.getItem("blackpearl_vault")) {
+        document.getElementById("unlockQuickBox").style.display = "block";
         document.getElementById("unlockQuickBox").classList.remove("hidden");
       }
-      setTimeout(syncSilentOtaFromGitHub, 2000);
+
+      try {
+        const cached = localStorage.getItem("bp_ota_html_cache") || "";
+        const curLen = document.documentElement.outerHTML.length;
+        if (!sessionStorage.getItem("bp_ota_reloaded") && cached.includes("</html>") && Math.abs(cached.length - curLen) > 150) {
+          sessionStorage.setItem("bp_ota_reloaded", "1");
+          const baseHref = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+          const injectedHtml = cached.replace("<head>", `<head><base href="${baseHref}">`);
+          const blob = new Blob([injectedHtml], { type: "text/html" });
+          window.location.replace(URL.createObjectURL(blob));
+          return;
+        }
+      } catch (_) {}
+
+      setTimeout(async () => {
+        const fresh = await fetchLatestOtaHtml();
+        if (fresh) {
+          const old = localStorage.getItem("bp_ota_html_cache") || "";
+          if (fresh !== old) {
+            localStorage.setItem("bp_ota_html_cache", fresh);
+          }
+        }
+      }, 2000);
     });
   </script>
 </body>
