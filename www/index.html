@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script>
+    window.onerror = function(msg, url, line) {
+      alert("Info Script (Baris " + line + "): " + msg);
+    };
+    window.openAuthSheet = function(mode) {
+      if (mode === "unlock" && !localStorage.getItem("blackpearl_vault")) {
+        return alert("Belum ada dompet tersimpan di perangkat ini.");
+      }
+      window.sheetMode = mode;
+      var pinIn = document.getElementById("sheetPinInput");
+      if (pinIn) pinIn.value = "";
+      var impGrp = document.getElementById("sheetImportGroup");
+      if (impGrp) impGrp.classList.toggle("hidden", mode !== "import");
+      document.getElementById("sheetTitle").innerText = mode === "unlock" ? "Buka Brankas BlackPearl" : (mode === "import" ? "Impor 12 / 24 Kata" : "Buat Dompet Baru");
+      document.getElementById("sheetSub").innerText = mode === "unlock" ? "Masukkan PIN perangkat Anda." : (mode === "import" ? "Kompatibel dengan PAPUA-CHAIN, MetaMask, Trust, OKX & Phantom." : "Buat PIN lokal (min. 6 karakter).");
+      document.getElementById("sheetSubmitBtn").innerText = mode === "unlock" ? "Buka Dompet" : (mode === "import" ? "Pulihkan & Buka" : "Buat Dompet Sekarang");
+      document.getElementById("authSheet").classList.remove("hidden");
+    };
+    window.closeAuthSheet = function() {
+      document.getElementById("authSheet").classList.add("hidden");
+    };
+    </script>
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlackPearl — Web3 Multi-Chain Wallet</title>
