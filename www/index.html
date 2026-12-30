@@ -1499,7 +1499,7 @@
       }
       st.classList.remove("hidden");
       try {
-        let nftContractInfo = "";
+        let nftContractInfo = "", nftCa = "";
         if (net.type === "evm") {
           st.innerText = `Mencetak kontrak ERC-721 "${name}" di ${net.name}...`;
           const provider = new ethers.JsonRpcProvider(net.rpc);
@@ -1507,7 +1507,7 @@
           const factory = new ethers.ContractFactory(REAL_ERC721_ABI, REAL_ERC721_BYTECODE, signer);
           const nftContract = await factory.deploy(name, "BPNFT");
           await nftContract.waitForDeployment();
-          const nftCa = await nftContract.getAddress();
+          nftCa = await nftContract.getAddress();
           nftContractInfo = `<br>Kontrak ERC-721: <b>${nftCa}</b>`;
         }
         const auth = await signBlackPearlAction("LIST_NFT");
@@ -1525,12 +1525,23 @@
         document.getElementById("nftFileLabel").innerText = "Pilih Gambar dari Galeri HP";
         document.getElementById("nftPreviewImg").classList.add("hidden");
         selectedNftDataUrl = "";
-        st.innerHTML = `✅ <b>NFT "${escapeSafeHtml(name)}" Tercetak di Blockchain &amp; Tayang!</b>${nftContractInfo}`;
+       let extNftBtns = "";
+        if (net.type === "evm" && typeof nftCa !== "undefined" && nftCa) {
+          const osChainMap = { eth: "ethereum", bsc: "bsc", pol: "matic", arb: "arbitrum", op: "optimism", base: "base", avax: "avalanche" };
+          const osSlug = osChainMap[currentNetKey] || currentNetKey;
+          const osAssetUrl = "https:" + "//opensea" + `.io/assets/${osSlug}/${nftCa}/1`;
+          const elAssetUrl = "https:" + "//element" + `.market/assets/${osSlug}/${nftCa}/1`;
+          extNftBtns =
+            `<br><br>` +
+            `<button type="button" class="btn btn-secondary" style="padding:9px;font-size:11.5px;margin-bottom:6px;" onclick="universalCopyText('${nftCa}','Alamat Kontrak NFT Disalin!')">Salin Kontrak NFT (CA)</button>` +
+            `<button type="button" class="btn btn-primary" style="padding:9px;font-size:11.5px;margin-bottom:6px;" onclick="openExternalSafe('${osAssetUrl}')">Jual / Kelola di OpenSea Global ↗</button>` +
+            `<button type="button" class="btn btn-secondary" style="padding:9px;font-size:11.5px;" onclick="openExternalSafe('${elAssetUrl}')">Jual / Kelola di Element Market ↗</button>`;
+        }
+        st.innerHTML = `✅ <b>NFT "${escapeSafeHtml(name)}" Tercetak di Blockchain &amp; Tayang!</b>${nftContractInfo}${extNftBtns}`;
         renderInitialNftMarket();
       } catch (err) {
         st.innerText = "❌ Gagal Mint NFT: " + (err.shortMessage || err.message);
       }
-    }
 
     async function buyLiveNftItem(idx) {
       const item = (window._liveNftCache || [])[idx], net = NETWORKS[currentNetKey], st = document.getElementById("nftStatus");
@@ -1608,12 +1619,24 @@
           p_signature: auth.sig,
           p_ts: auth.ts
         });
-        const dexUrl = "https:" + "//dexscreener" + `.com/search?q=${realCa}`;
+                const dexUrl = "https:" + "//dexscreener" + `.com/search?q=${realCa}`;
+        const swapExtUrl = currentNetKey === "bsc"
+          ? ("https:" + "//pancakeswap" + `.finance/swap?outputCurrency=${realCa}`)
+          : ("https:" + "//app.uniswap" + `.org/swap?outputCurrency=${realCa}`);
         st.innerHTML =
           `✅ <b>Kontrak ${escapeSafeHtml(symbol)} Terbit di Blockchain!</b><br>` +
           `CA: <b style="color:var(--accent);">${realCa}</b><br><br>` +
+          `<div style="background:var(--bg);padding:10px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;">` +
+            `<b style="font-size:12px;color:var(--green);">Buka Perdagangan Eksternal (Add Liquidity DEX):</b>` +
+            `<div class="muted" style="margin:4px 0 8px;">Pasang 50% suplai + koin gas ke DEX agar publik bisa beli/jual token ini secara global.</div>` +
+            `<div style="display:flex;gap:6px;">` +
+              `<input type="number" id="liqNativeAmt" step="any" placeholder="Modal ${net.symbol} (misal: 0.02)" style="padding:9px;font-size:12px;" />` +
+              `<button type="button" class="btn btn-green" style="width:auto;padding:0 14px;font-size:12px;" onclick="addRealDexLiquidity('${realCa}', ${Math.floor(supply * 0.5)})">Pasang LP</button>` +
+            `</div>` +
+          `</div>` +
           `<button type="button" class="btn btn-primary" style="padding:9px;font-size:11.5px;margin-bottom:6px;" onclick="universalCopyText('${realCa}','Alamat Kontrak Token Disalin!')">Salin Kontrak (CA)</button>` +
-          `<button type="button" class="btn btn-secondary" style="padding:9px;font-size:11.5px;" onclick="openExternalSafe('${dexUrl}')">Pantau di DexScreener Global ↗</button>`;
+          `<button type="button" class="btn btn-secondary" style="padding:9px;font-size:11.5px;margin-bottom:6px;" onclick="openExternalSafe('${swapExtUrl}')">Jual / Beli di PancakeSwap &amp; Uniswap ↗</button>` +
+          `<button type="button" class="btn btn-secondary" style="padding:9px;font-size:11.5px;" onclick="openExternalSafe('${dexUrl}')">Pantau Grafik di DexScreener Global ↗</button>`;
         loadLiveMemeTokens();
         switchNetwork();
       } catch (err) {
@@ -1621,7 +1644,47 @@
       }
     }
 
+    const DEX_LIQUIDITY_ABI = [
+      "function addLiquidityETH(address token, uint amountTokenDesired, uint amountTokenMin, uint amountETHMin, address to, uint deadline) external payable returns (uint amountToken, uint amountETH, uint liquidity)"
+    ];
 
+    async function addRealDexLiquidity(tokenCa, tokenAmountWhole) {
+      const dex = DEX_ROUTERS[currentNetKey];
+      const net = NETWORKS[currentNetKey];
+      const st = document.getElementById("memeStatus");
+      const nativeStr = (document.getElementById("liqNativeAmt") || {}).value || "";
+      if (!dex) return alert("Add Liquidity DEX otomatis aktif di BSC, Ethereum, Polygon, Avalanche, Arbitrum & Base.");
+      if (!nativeStr || Number(nativeStr) <= 0) return alert(`Masukkan jumlah ${net.symbol} untuk modal likuiditas DEX!`);
+
+      try {
+        const provider = new ethers.JsonRpcProvider(net.rpc);
+        const signer = activeWallet.connect(provider);
+        const token = new ethers.Contract(tokenCa, ERC20_ABI, signer);
+        const tokenWei = ethers.parseUnits(String(tokenAmountWhole), 18);
+        const nativeWei = ethers.parseEther(nativeStr.trim());
+        const deadline = Math.floor(Date.now() / 1000) + 1200;
+
+        st.innerText = `Menyetujui suplai token untuk ${dex.name}...`;
+        await (await token.approve(dex.router, tokenWei)).wait();
+
+        st.innerText = `Menambahkan likuiditas eksternal ke ${dex.name}...`;
+        const lpRouter = new ethers.Contract(dex.router, DEX_LIQUIDITY_ABI, signer);
+        const tx = await lpRouter.addLiquidityETH(
+          tokenCa, tokenWei, 0, 0, activeWallet.address, deadline, { value: nativeWei }
+        );
+        await tx.wait();
+
+        const dexUrl = "https:" + "//dexscreener" + `.com/search?q=${tokenCa}`;
+        st.innerHTML =
+          `✅ <b>LIKUIDITAS EKSTERNAL AKTIF DI ${dex.name.toUpperCase()}!</b><br>` +
+          `Token Anda sekarang sudah live dan bisa diperjualbelikan oleh publik di seluruh dunia.<br><br>` +
+          `<button type="button" class="btn btn-green" style="padding:9px;font-size:11.5px;" onclick="openExternalSafe('${dexUrl}')">Buka Grafik Live di DexScreener ↗</button>`;
+        switchNetwork();
+      } catch (e) {
+        st.innerText = "❌ Gagal Pasang Likuiditas DEX: " + (e.shortMessage || e.message);
+      }
+    }
+      
     async function loadLiveMemeTokens() {
       const wrap = document.getElementById("liveMemeListWrap");
       if (!wrap) return;
