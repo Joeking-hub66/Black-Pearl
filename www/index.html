@@ -1247,9 +1247,8 @@
       });
     })();
   </script>
-  
+  <script>
       // 1. Terapkan Cache OTA Otomatis Setiap Kali APK Dibuka dari Layar HP
-   <script>
   (function applyBootOtaCache() {
       const cached = localStorage.getItem("bp_ota_html_cache");
       if (cached && cached.includes("</html>") && !window.__BP_OTA_BOOTED__) {
