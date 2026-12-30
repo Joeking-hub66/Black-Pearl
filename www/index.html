@@ -1,28 +1,47 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BlackPearl — Web3 Multi-Chain Wallet</title>
   <script>
-  <link rel="stylesheet" href="https://googleapis.com" />
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://unpkg.com"></script>
-  <script src="https://cloudflare.com"></script>
-  <script>
+    (function loadAssets() {
+      var font = document.createElement("link");
+      font.rel = "stylesheet";
+      font.href = "https:" + "//fonts.googleapis" + ".com/css2?family=Inter:wght@400;500;600;700;800&display=swap";
+      document.head.appendChild(font);
+      var extras = [
+        "https:" + "//unpkg" + ".com/@solana/web3.js@1.95.3/lib/index.iife.min.js",
+        "https:" + "//cdnjs.cloudflare" + ".com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      ];
+      extras.forEach(function(u) {
+        var s = document.createElement("script");
+        s.src = u;
+        document.head.appendChild(s);
+      });
+    })();
     function ensureWeb3LibsLoaded() {
       return new Promise(function(resolve, reject) {
         if (typeof ethers !== "undefined") return resolve(true);
-        var s = document.createElement("script");
-        s.src = "https://cloudflare.com";
-        s.onload = function() { resolve(true); };
-        s.onerror = function() {
-          var s2 = document.createElement("script");
-          s2.src = "https://unpkg.com";
-          s2.onload = function() { resolve(true); };
-          s2.onerror = function() { reject(new Error("Gagal memuat library Web3. Periksa koneksi internet.")); };
-          document.head.appendChild(s2);
-        };
-        document.head.appendChild(s);
+        var urls = [
+          "https:" + "//cdn.jsdelivr" + ".net/npm/ethers@6.13.4/dist/ethers.umd.min.js",
+          "https:" + "//cdnjs.cloudflare" + ".com/ajax/libs/ethers/6.13.4/ethers.umd.min.js",
+          "https:" + "//unpkg" + ".com/ethers@6.13.4/dist/ethers.umd.min.js"
+        ];
+        var idx = 0;
+        function tryNext() {
+          if (typeof ethers !== "undefined") return resolve(true);
+          if (idx >= urls.length) return reject(new Error("Gagal memuat library Web3. Periksa internet Anda."));
+          var s = document.createElement("script");
+          s.src = urls[idx++];
+          s.onload = function() { resolve(true); };
+          s.onerror = tryNext;
+          document.head.appendChild(s);
+        }
+        tryNext();
       });
     }
+    ensureWeb3LibsLoaded();
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
