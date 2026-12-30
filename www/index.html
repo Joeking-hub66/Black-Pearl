@@ -249,18 +249,6 @@
       if (sp) { sp.style.opacity = "0"; setTimeout(function() { if (sp.parentNode) sp.remove(); }, 600); }
     }, 3000);
   </script>
-  <style>
-    .bp-pearl-core { width:152px;height:152px;object-fit:cover;border-radius:50%;animation:pearlEmergence 1.2s ease forwards; }
-    .bp-orbit-ring { position:absolute;inset:2px;border-radius:50%;border:2.5px solid transparent;border-top-color:#F5B800;border-right-color:rgba(245,184,0,0.45);animation:wrapSpin 2.2s linear infinite; }
-    .bp-orbit-ring.reverse { inset:9px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:#CBD5E1;border-left-color:rgba(203,213,225,0.5);animation:wrapSpinRev 2.6s linear infinite; }
-    .bp-seq-title { display:flex;margin-top:20px;font-size:21px;font-weight:800;letter-spacing:4px;color:#FFF; }
-    .bp-seq-title span { opacity:0;transform:translateY(10px);animation:letterReveal 0.4s ease var(--d) forwards; }
-    @keyframes pearlEmergence { from { transform:scale(0.7);opacity:0; } to { transform:scale(1);opacity:1; } }
-    @keyframes wrapSpin { to { transform:rotate(360deg); } }
-    @keyframes wrapSpinRev { to { transform:rotate(-360deg); } }
-    @keyframes letterReveal { to { opacity:1;transform:translateY(0); } }
-  </style>
-
     <div class="app">
     <div id="authScreen" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:42px 24px 32px;text-align:center;">
       <div style="margin-top:20px;">
