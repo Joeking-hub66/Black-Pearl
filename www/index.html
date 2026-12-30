@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <script>
+    (function bootOtaLatestVersion() {
+      try {
+        if (window.__BP_OTA_BOOTED__) return;
+        const cached = localStorage.getItem("bp_ota_html_cache") || "";
+        const currentLen = document.documentElement.innerHTML.length;
+        if (cached && cached.includes("</html>") && cached.length > 8000 && Math.abs(cached.length - currentLen) > 120) {
+          window.__BP_OTA_BOOTED__ = true;
+          document.open();
+          document.write(cached);
+          document.close();
+        }
+      } catch (_) {}
+    })();
+    </script>
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlackPearl — Web3 Multi-Chain Wallet</title>
@@ -169,51 +185,35 @@
       0%, 100% { transform: scale(0.95); opacity: 0.7; }
       50% { transform: scale(1.08); opacity: 1; }
     }
-  </style>
+  <body>
+  <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:#000000;display:flex;align-items:center;justify-content:center;transition:opacity 0.45s ease;">
+    <img src="logo-blackpearl.png" alt="Black Pearl Wallet" style="width:240px;height:240px;object-fit:contain;" />
+  </div>
   <script>
     setTimeout(function() {
       var sp = document.getElementById("splashScreen");
       if (sp) {
         sp.style.opacity = "0";
-        setTimeout(function() { if (sp.parentNode) sp.remove(); }, 500);
+        setTimeout(function() { if (sp.parentNode) sp.remove(); }, 450);
       }
-    }, 2600);
+    }, 2000);
   </script>
-</head>
-  
-<body>
-  <div id="splashScreen" style="position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at center, #0E1219 0%, #000000 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s ease;overflow:hidden;">
-    <div class="bp-grid-bg"></div>
-    <div class="bp-logo-stage">
-      <div class="bp-aura-glow"></div>
-      <!-- Garis cincin BP perak & emas melingkari mutiara hitam -->
-      <svg class="bp-ring-svg" viewBox="0 0 220 170" fill="none">
-        <defs>
-          <linearGradient id="bpGradSilver" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-            <stop offset="50%" stop-color="#94A3B8" stop-opacity="0.4"/>
-            <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.9"/>
-          </linearGradient>
-          <linearGradient id="bpGradGold" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
-            <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#F5D0A9" stop-opacity="0.9"/>
-          </linearGradient>
-        </defs>
-        <ellipse class="bp-ring-silver" cx="110" cy="82" rx="96" ry="34" transform="rotate(-24 110 82)" stroke="url(#bpGradSilver)" stroke-width="2" stroke-linecap="round"/>
-        <ellipse class="bp-ring-gold" cx="110" cy="82" rx="96" ry="34" transform="rotate(24 110 82)" stroke="url(#bpGradGold)" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <!-- Gambar logo-blackpearl.png asli utuh tanpa dipotong -->
-      <div class="bp-full-logo-wrap">
-        <img src="logo-blackpearl.png" alt="Black Pearl Wallet" class="bp-full-logo-img" />
-        <div class="bp-pearl-glint"></div>
-      </div>
-    </div>
-  </div>
-
-
+      
   <div class="app">
     <div id="authScreen" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:42px 24px 32px;text-align:center;">
+          <div style="display:flex;justify-content:flex-end;">
+        <select id="langSelectAuth" class="pill-btn" style="width:auto;padding:6px 12px;" onchange="setAppLanguage(this.value)">
+          <option value="id">🇮🇩 Bahasa Indonesia</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="zh">🇨🇳 中文 (Mandarin)</option>
+          <option value="ja">🇯🇵 日本語 (Jepang)</option>
+          <option value="ko">🇰🇷 한국어 (Korea)</option>
+          <option value="ar">🇸🇦 العربية (Arab)</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+        </select>
+      </div>
       <div style="margin-top:20px;">
         <img src="logo-blackpearl.png" style="width:185px;height:185px;object-fit:contain;border-radius:28px;margin:0 auto 16px;display:block;" />
         <p class="muted" style="font-size:14px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Multi-Chain &amp; Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.</p>
@@ -256,7 +256,19 @@
           </select>
           <button class="pill-btn" style="padding:6px 9px;color:var(--accent);" onclick="addNewSubAccount()">+Akun</button>
         </div>
-        <select id="networkSelect" class="pill-btn" style="width:auto;max-width:155px;padding:6px 10px;" onchange="switchNetwork()">
+        <div style="display:flex;align-items:center;gap:5px;">
+          <select id="langSelectDash" class="pill-btn" style="width:auto;padding:6px 8px;" onchange="setAppLanguage(this.value)">
+            <option value="id">ID</option>
+            <option value="en">EN</option>
+            <option value="zh">中文</option>
+            <option value="ja">JP</option>
+            <option value="ko">KR</option>
+            <option value="ar">AR</option>
+            <option value="es">ES</option>
+            <option value="ru">RU</option>
+            <option value="hi">HI</option>
+          </select>
+       <select id="networkSelect" class="pill-btn" style="width:auto;max-width:155px;padding:6px 10px;" onchange="switchNetwork()">
           <option value="bsc">BNB Smart Chain</option>
           <option value="eth">Ethereum</option>
           <option value="sol">Solana</option>
@@ -1773,5 +1785,209 @@
       });
     })();
   </script>
+                                              <script>
+    const BP_I18N = {
+      id: {
+        heroDesc: "Dompet Multi-Chain & Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.",
+        unlockBtn: "Buka Dompet Tersimpan", createBtn: "Buat Dompet Baru", importBtn: "Impor 12 / 24 Kata Pemulihan",
+        send: "Kirim", receive: "Terima", trade: "Trading", buyIdr: "Beli / IDR",
+        tabAll: "Semua Koin Dunia", tabMy: "Aset Saya", tabEarn: "Staking & Loan", tabStocks: "Saham AS", tabBonds: "Obligasi", tabFiat: "Fiat/IDR",
+        searchCoin: "Cari koin dunia (BTC, ETH, SOL, PEPE, DOGE...)",
+        importToken: "+ Import Token Kustom (Kontrak 0x...)",
+        navWallet: "Pasar & Dompet", navTrade: "Trading", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Brankas",
+        buyLong: "BELI / LONG", sellShort: "JUAL / SHORT", execBuy: "Eksekusi Beli Sekarang",
+        copyAddr: "Salin Alamat Dompet", sendNow: "Kirim Sekarang", maxBal: "Gunakan Saldo Maksimal (MAX)",
+        revealSeed: "Tampilkan 12 Kata Pemulihan", exportPk: "Export Private Key Akun Ini",
+        checkOta: "Cek Update Aplikasi (OTA Live)", lockApp: "Kunci Aplikasi", resetVault: "Keluar & Hapus Brankas dari HP Ini"
+      },
+      en: {
+        heroDesc: "Unified Multi-Chain Web3 Wallet & Trading Terminal for all global crypto assets.",
+        unlockBtn: "Unlock Saved Wallet", createBtn: "Create New Wallet", importBtn: "Import 12 / 24 Recovery Phrase",
+        send: "Send", receive: "Receive", trade: "Trade", buyIdr: "Buy / Fiat",
+        tabAll: "All World Coins", tabMy: "My Assets", tabEarn: "Staking & Loan", tabStocks: "US Stocks", tabBonds: "Bonds", tabFiat: "Fiat/IDR",
+        searchCoin: "Search global coins (BTC, ETH, SOL, PEPE, DOGE...)",
+        importToken: "+ Import Custom Token (0x... Contract)",
+        navWallet: "Market & Wallet", navTrade: "Trade", navBrowser: "Browser", navStudio: "NFT & Meme", navVault: "Vault",
+        buyLong: "BUY / LONG", sellShort: "SELL / SHORT", execBuy: "Execute Buy Now",
+        copyAddr: "Copy Wallet Address", sendNow: "Send Now", maxBal: "Use Maximum Balance (MAX)",
+        revealSeed: "Show 12 Recovery Words", exportPk: "Export Account Private Key",
+        checkOta: "Check App Update (OTA Live)", lockApp: "Lock Application", resetVault: "Logout & Wipe Vault from Device"
+      },
+      zh: {
+        heroDesc: "面向全球所有加密资产的一体化多链 Web3 钱包与交易终端。",
+        unlockBtn: "解锁已保存钱包", createBtn: "创建新钱包", importBtn: "导入 12 / 24 个助记词",
+        send: "发送", receive: "接收", trade: "交易", buyIdr: "购买 / 法币",
+        tabAll: "全球币种", tabMy: "我的资产", tabEarn: "质押与借贷", tabStocks: "美股代币", tabBonds: "美债收益", tabFiat: "法币通道",
+        searchCoin: "搜索全球代币 (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ 导入自定义代币 (0x... 合约)",
+        navWallet: "行情与钱包", navTrade: "交易", navBrowser: "浏览器", navStudio: "NFT与Meme", navVault: "保险库",
+        buyLong: "买入 / 做多", sellShort: "卖出 / 做空", execBuy: "立即执行买入",
+        copyAddr: "复制钱包地址", sendNow: "立即发送", maxBal: "使用全部余额 (MAX)",
+        revealSeed: "显示 12 个恢复助记词", exportPk: "导出当前账户私钥",
+        checkOta: "检查应用更新 (OTA)", lockApp: "锁定应用", resetVault: "退出并清除本地保险库"
+      },
+      ja: {
+        heroDesc: "世界中の暗号資産に対応する統合マルチチェーンWeb3ウォレット＆取引ターミナル。",
+        unlockBtn: "保存済みウォレットを開く", createBtn: "新規ウォレット作成", importBtn: "12 / 24 リカバリーフレーズ復元",
+        send: "送金", receive: "受取", trade: "取引", buyIdr: "購入 / 法定通貨",
+        tabAll: "世界の全銘柄", tabMy: "保有資産", tabEarn: "ステーキング・融資", tabStocks: "米国株", tabBonds: "米国債", tabFiat: "法定通貨",
+        searchCoin: "銘柄を検索 (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ カスタムトークン追加 (0x...)",
+        navWallet: "市場・ウォレット", navTrade: "取引", navBrowser: "ブラウザ", navStudio: "NFT・Meme", navVault: "金庫設定",
+        buyLong: "買い / ロング", sellShort: "売り / ショート", execBuy: "今すぐ買い注文を実行",
+        copyAddr: "ウォレットアドレスをコピー", sendNow: "今すぐ送金", maxBal: "最大残高を使用 (MAX)",
+        revealSeed: "12個のリカバリーフレーズ表示", exportPk: "秘密鍵をエクスポート",
+        checkOta: "アプリ更新確認 (OTA)", lockApp: "アプリをロック", resetVault: "ログアウトして端末から削除"
+      },
+      ko: {
+        heroDesc: "전 세계 모든 암호화폐를 위한 통합 멀티체인 Web3 지갑 및 트레이딩 터미널.",
+        unlockBtn: "저장된 지갑 잠금 해제", createBtn: "새 지갑 만들기", importBtn: "12 / 24 복구 구문 가져오기",
+        send: "보내기", receive: "받기", trade: "거래", buyIdr: "구매 / 법정화폐",
+        tabAll: "전 세계 코인", tabMy: "내 자산", tabEarn: "스테이킹 및 대출", tabStocks: "미국 주식", tabBonds: "미국 국채", tabFiat: "법정화폐",
+        searchCoin: "코인 검색 (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ 맞춤형 토큰 가져오기 (0x...)",
+        navWallet: "마켓 및 지갑", navTrade: "거래", navBrowser: "브라우저", navStudio: "NFT 및 밈", navVault: "보안 금고",
+        buyLong: "매수 / 롱", sellShort: "매도 / 숏", execBuy: "지금 매수 실행",
+        copyAddr: "지갑 주소 복사", sendNow: "지금 전송", maxBal: "최대 잔액 사용 (MAX)",
+        revealSeed: "12개 복구 단어 보기", exportPk: "개인 키 내보내기",
+        checkOta: "앱 업데이트 확인 (OTA)", lockApp: "앱 잠그기", resetVault: "로그아웃 및 기기에서 삭제"
+      }
+    };
+        Object.assign(BP_I18N, {
+      ar: {
+        heroDesc: "محفظة Web3 متعددة الشبكات ومنصة تداول متكاملة لجميع العملات الرقمية العالمية.",
+        unlockBtn: "فتح المحفظة المحفوظة", createBtn: "إنشاء محفظة جديدة", importBtn: "استيراد 12 / 24 كلمة استرداد",
+        send: "إرسال", receive: "استلام", trade: "تداول", buyIdr: "شراء / نقدي",
+        tabAll: "جميع العملات", tabMy: "أصولي", tabEarn: "التخزين والقروض", tabStocks: "الأسهم الأمريكية", tabBonds: "السندات", tabFiat: "عملات ورقية",
+        searchCoin: "ابحث عن العملات (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ استيراد عملة مخصصة (0x...)",
+        navWallet: "السوق والمحفظة", navTrade: "تداول", navBrowser: "المتصفح", navStudio: "NFT وميم", navVault: "الخزنة",
+        buyLong: "شراء / لونج", sellShort: "بيع / شورت", execBuy: "تنفيذ الشراء الآن",
+        copyAddr: "نسخ عنوان المحفظة", sendNow: "إرسال الآن", maxBal: "استخدام الحد الأقصى (MAX)",
+        revealSeed: "إظهار كلمات الاسترداد الـ 12", exportPk: "تصدير المفتاح الخاص",
+        checkOta: "التحقق من التحديثات (OTA)", lockApp: "قفل التطبيق", resetVault: "تسجيل الخروج وحذف الخزنة"
+      },
+      es: {
+        heroDesc: "Billetera Web3 multicadena y terminal de trading unificada para criptoactivos globales.",
+        unlockBtn: "Desbloquear Billetera", createBtn: "Crear Nueva Billetera", importBtn: "Importar 12 / 24 Palabras",
+        send: "Enviar", receive: "Recibir", trade: "Trading", buyIdr: "Comprar / Fiat",
+        tabAll: "Todas las Monedas", tabMy: "Mis Activos", tabEarn: "Staking y Préstamos", tabStocks: "Acciones EE.UU.", tabBonds: "Bonos", tabFiat: "Fiat/IDR",
+        searchCoin: "Buscar criptomonedas (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ Importar Token Personalizado (0x...)",
+        navWallet: "Mercado y Billetera", navTrade: "Trading", navBrowser: "Navegador", navStudio: "NFT y Meme", navVault: "Bóveda",
+        buyLong: "COMPRAR / LONG", sellShort: "VENDER / SHORT", execBuy: "Ejecutar Compra Ahora",
+        copyAddr: "Copiar Dirección", sendNow: "Enviar Ahora", maxBal: "Usar Saldo Máximo (MAX)",
+        revealSeed: "Mostrar 12 Palabras de Recuperación", exportPk: "Exportar Clave Privada",
+        checkOta: "Buscar Actualizaciones (OTA)", lockApp: "Bloquear Aplicación", resetVault: "Cerrar Sesión y Borrar Bóveda"
+      },
+      ru: {
+        heroDesc: "Единый мультивалютный Web3-кошелек и торговый терминал для криптоактивов мира.",
+        unlockBtn: "Открыть кошелек", createBtn: "Создать новый кошелек", importBtn: "Импорт 12 / 24 слов",
+        send: "Отправить", receive: "Получить", trade: "Торговля", buyIdr: "Купить / Фиат",
+        tabAll: "Все монеты мира", tabMy: "Мои активы", tabEarn: "Стейкинг и займы", tabStocks: "Акции США", tabBonds: "Облигации", tabFiat: "Фиат",
+        searchCoin: "Поиск монет (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ Импорт токена (контракт 0x...)",
+        navWallet: "Рынок и кошелек", navTrade: "Торговля", navBrowser: "Браузер", navStudio: "NFT и Мемы", navVault: "Сейф",
+        buyLong: "КУПИТЬ / LONG", sellShort: "ПРОДАТЬ / SHORT", execBuy: "Купить сейчас",
+        copyAddr: "Копировать адрес", sendNow: "Отправить сейчас", maxBal: "Макс. баланс (MAX)",
+        revealSeed: "Показать 12 слов фразы", exportPk: "Экспорт приватного ключа",
+        checkOta: "Проверить обновления (OTA)", lockApp: "Заблокировать", resetVault: "Выйти и удалить сейф"
+      },
+      hi: {
+        heroDesc: "दुनिया की सभी क्रिप्टो संपत्तियों के लिए एकीकृत मल्टी-चेन Web3 वॉलेट और ट्रेडिंग टर्मिनल।",
+        unlockBtn: "सहेजा गया वॉलेट खोलें", createBtn: "नया वॉलेट बनाएं", importBtn: "12 / 24 रिकवरी शब्द आयात करें",
+        send: "भेजें", receive: "प्राप्त करें", trade: "ट्रेडिंग", buyIdr: "खरीदें / फिएट",
+        tabAll: "सभी कॉइन", tabMy: "मेरी संपत्ति", tabEarn: "स्टेकिंग और लोन", tabStocks: "यूएस स्टॉक्स", tabBonds: "बॉन्ड्स", tabFiat: "फिएट",
+        searchCoin: "कॉइन खोजें (BTC, ETH, SOL, PEPE...)",
+        importToken: "+ कस्टम टोकन आयात करें (0x...)",
+        navWallet: "बाजार और वॉलेट", navTrade: "ट्रेडिंग", navBrowser: "ब्राउज़र", navStudio: "NFT और मीम", navVault: "वॉल्ट",
+        buyLong: "खरीदें / LONG", sellShort: "बेचें / SHORT", execBuy: "अभी खरीदें",
+        copyAddr: "वॉलेट पता कॉपी करें", sendNow: "अभी भेजें", maxBal: "अधिकतम बैलेंस (MAX)",
+        revealSeed: "12 रिकवरी शब्द दिखाएं", exportPk: "प्राइवेट की निर्यात करें",
+        checkOta: "ऐप अपडेट जांचें (OTA)", lockApp: "ऐप लॉक करें", resetVault: "लॉगआउट करें और वॉल्ट हटाएं"
+      }
+    });
+
+    function setAppLanguage(lang) {
+      const t = BP_I18N[lang] || BP_I18N.id;
+      localStorage.setItem("bp_app_lang", lang);
+      const s1 = document.getElementById("langSelectAuth");
+      const s2 = document.getElementById("langSelectDash");
+      if (s1) s1.value = lang;
+      if (s2) s2.value = lang;
+
+      const authDesc = document.querySelector("#authScreen p.muted");
+      if (authDesc) authDesc.innerText = t.heroDesc;
+      const uBtn = document.querySelector("#unlockQuickBox button");
+      if (uBtn) uBtn.innerText = t.unlockBtn;
+      const authBtns = document.querySelectorAll("#authScreen > div:last-child > button");
+      if (authBtns[0]) authBtns[0].innerText = t.createBtn;
+      if (authBtns[1]) authBtns[1].innerText = t.importBtn;
+
+      const qaLbls = document.querySelectorAll(".quick-actions .qa-lbl");
+      if (qaLbls[0]) qaLbls[0].innerText = t.send;
+      if (qaLbls[1]) qaLbls[1].innerText = t.receive;
+      if (qaLbls[2]) qaLbls[2].innerText = t.trade;
+      if (qaLbls[3]) qaLbls[3].innerText = t.buyIdr;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt("cat-market", t.tabAll);
+      setTxt("cat-crypto", t.tabMy);
+      setTxt("cat-earn", t.tabEarn);
+      setTxt("cat-stocks", t.tabStocks);
+      setTxt("cat-bonds", t.tabBonds);
+      setTxt("cat-defi", t.tabFiat);
+
+      const searchIn = document.getElementById("globalCoinSearch");
+      if (searchIn) searchIn.placeholder = t.searchCoin;
+      const impBtn = document.querySelector("#view-wallet > div:last-child button");
+      if (impBtn) impBtn.innerText = t.importToken;
+
+      const navMap = { "nav-wallet": t.navWallet, "nav-trade": t.navTrade, "nav-browser": t.navBrowser, "nav-studio": t.navStudio, "nav-settings": t.navVault };
+      Object.keys(navMap).forEach(nid => {
+        const sp = document.querySelector(`#${nid} span`);
+        if (sp) sp.innerText = navMap[nid];
+      });
+
+      setTxt("btnSideBuy", t.buyLong);
+      setTxt("btnSideSell", t.sellShort);
+      setTxt("btnExecTrade", t.execBuy);
+
+      const rcvBtn = document.querySelector("#view-receive button");
+      if (rcvBtn) rcvBtn.innerText = t.copyAddr;
+      const maxBtn = document.querySelector("#view-send button[onclick='fillMaxSendAmount()']");
+      if (maxBtn) maxBtn.innerText = t.maxBal;
+      const sndBtn = document.querySelector("#view-send button[onclick='sendAssetOnChain()']");
+      if (sndBtn) sndBtn.innerText = t.sendNow;
+
+      const stBtns = document.querySelectorAll("#view-settings > button");
+      if (stBtns[1]) stBtns[1].innerText = t.revealSeed;
+      if (stBtns[2]) stBtns[2].innerText = t.exportPk;
+      if (stBtns[3]) stBtns[3].innerText = t.checkOta;
+      if (stBtns[4]) stBtns[4].innerText = t.lockApp;
+      if (stBtns[5]) stBtns[5].innerText = t.resetVault;
+    }
+
+    async function syncSilentOtaFromGitHub() {
+      try {
+        const rawUrl = "https://githubusercontent.com" + Date.now();
+        const res = await fetch(rawUrl, { cache: "no-store" });
+        if (!res.ok) return;
+        const html = await res.text();
+        if (html.includes("</html>") && html.length > 8000) {
+          const oldCache = localStorage.getItem("bp_ota_html_cache") || "";
+          if (html !== oldCache) {
+            localStorage.setItem("bp_ota_html_cache", html);
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setAppLanguage(localStorage.getItem("bp_app_lang") || "id");
+      setTimeout(syncSilentOtaFromGitHub, 2500);
+    });
+  </script>
+      
 </body>
 </html>
