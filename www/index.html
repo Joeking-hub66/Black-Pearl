@@ -523,6 +523,35 @@
       cro:    { type: "evm", cgId: "crypto-com-chain", name: "Cronos Mainnet", chainId: 25, symbol: "CRO", rpc: "https:" + "//evm" + ".cronos.org", explorer: "https:" + "//cronoscan" + ".com/", usdt: "0x66e428c3f67a68878562e79A0234c1F83c208770" },
       core:   { type: "evm", cgId: "coredaoorg", name: "Core DAO", chainId: 1116, symbol: "CORE", rpc: "https:" + "//rpc" + ".coredao.org", explorer: "https:" + "//scan" + ".coredao.org/", usdt: "0x900101d06A7426441Ae63e9AB3B9b0F63Be145F1" }
     };
+        const FALLBACK_RPCS = {
+      bsc:  ["https:" + "//bsc-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/bnb", "https:" + "//binance.llamarpc" + ".com"],
+      eth:  ["https:" + "//ethereum-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/eth", "https:" + "//eth.llamarpc" + ".com"],
+      arb:  ["https:" + "//arbitrum-one-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/arb"],
+      op:   ["https:" + "//optimism-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/op"],
+      base: ["https:" + "//base-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/base"],
+      pol:  ["https:" + "//polygon-bor-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/matic"],
+      avax: ["https:" + "//avalanche-c-chain-rpc.publicnode" + ".com", "https:" + "//1rpc" + ".io/avax/c"]
+    };
+
+    Object.keys(FALLBACK_RPCS).forEach(function(k) {
+      if (NETWORKS[k]) NETWORKS[k].rpc = FALLBACK_RPCS[k][0];
+    });
+
+    (function patchEthersProviderForWebView() {
+      const checkReady = setInterval(function() {
+        if (typeof ethers === "undefined" || !ethers.JsonRpcProvider) return;
+        clearInterval(checkReady);
+        const OrigProvider = ethers.JsonRpcProvider;
+        ethers.JsonRpcProvider = function(url, network, options) {
+          const matchedEntry = Object.entries(NETWORKS).find(function(e) { return e[1].rpc === url; });
+          const netObj = matchedEntry ? matchedEntry[1] : null;
+          const chainId = netObj && netObj.chainId ? netObj.chainId : network;
+          const opts = Object.assign({ staticNetwork: true }, options || {});
+          return new OrigProvider(url, chainId, opts);
+        };
+        ethers.JsonRpcProvider.prototype = OrigProvider.prototype;
+      }, 150);
+    })();
 
     let rootMnemonicPhrase = "", activeWallet = null, activeSolKeypair = null;
     let currentAccountIndex = 0, currentNetKey = "bsc", currentCat = "market";
