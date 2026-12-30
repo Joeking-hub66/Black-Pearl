@@ -672,21 +672,8 @@
         } catch (_) { alert("PIN salah!"); }
         return;
       }
-      if (activeMode === "import"){
-        try {
-          const w = await ethers.Wallet.fromEncryptedJson(localStorage.getItem("blackpearl_vault"), pin);
-          rootMnemonicPhrase = w.mnemonic ? w.mnemonic.phrase : "";
-          currentAccountIndex = 0;
-          activeWallet = rootMnemonicPhrase ? deriveAccountByIndex(rootMnemonicPhrase, 0) : w;
-          activeSolKeypair = deriveSolanaFromEvmWallet(activeWallet);
-          rebuildAccountDropdown();
-          closeAuthSheet();
-          openDashboard();
-        } catch (_) { alert("PIN salah!"); }
-        return;
-      }
 
-      if (sheetMode === "import") {
+      if (activeMode === "import") {
         const phrase = document.getElementById("importPhrase").value.trim().toLowerCase().replace(/\s+/g, " ");
         if (phrase.split(" ").length !== 12 && phrase.split(" ").length !== 24) {
           return alert("Masukkan 12 atau 24 kata pemulihan yang valid!");
@@ -699,6 +686,7 @@
         } catch (err) { alert("Frasa tidak valid: " + err.message); }
         return;
       }
+
 
       const w = ethers.Wallet.createRandom();
       rootMnemonicPhrase = w.mnemonic.phrase;
@@ -2142,161 +2130,7 @@
       }
     });
   </script>
-      <script>
-    (function initGlobalIdrConverter() {
-      let usdToIdr = 16200;
-      let nativeUsdPrice = 0;
-
-      async function refreshIdrAndNativeRates() {
-        try {
-          const net = typeof NETWORKS !== "undefined" ? NETWORKS[currentNetKey] : null;
-          const ids = ["tether", net && net.cgId ? net.cgId : "binancecoin"].join(",");
-          const url = "https:" + "//api.coingecko" + `.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd,idr`;
-          const data = await (await fetch(url)).json();
-          if (data && data.tether && data.tether.idr) {
-            usdToIdr = Number(data.tether.idr);
-          }
-          if (net && net.cgId && data[net.cgId] && data[net.cgId].usd) {
-            nativeUsdPrice = Number(data[net.cgId].usd);
-          }
-        } catch (_) {}
-      }
-
-      function toIdrText(usdVal) {
-        const idr = Number(usdVal || 0) * usdToIdr;
-        if (!isFinite(idr) || idr <= 0) return "Rp 0";
-        if (idr < 1) return "Rp " + idr.toFixed(2);
-        return "Rp " + Math.round(idr).toLocaleString("id-ID");
-      }
-
-      function parseDollarNumber(rawText) {
-        const m = String(rawText || "").match(/\$\s*([0-9.,]+)/);
-        if (!m) return 0;
-        let numStr = m[1];
-        if (numStr.includes(",") && numStr.includes(".")) {
-          if (numStr.lastIndexOf(",") > numStr.lastIndexOf(".")) {
-            numStr = numStr.replace(/\./g, "").replace(",", ".");
-          } else {
-            numStr = numStr.replace(/,/g, "");
-          }
-        } else if (numStr.includes(",")) {
-          const parts = numStr.split(",");
-          numStr = parts[parts.length - 1].length === 3 ? numStr.replace(/,/g, "") : numStr.replace(",", ".");
-        } else if (numStr.includes(".")) {
-          const parts = numStr.split(".");
-          if (parts.length > 2 || parts[parts.length - 1].length === 3) {
-            numStr = numStr.replace(/\./g, "");
-          }
-        }
-        return parseFloat(numStr) || 0;
-      }
-
-      function attachLiveInputHelper(inputId, mode) {
-        const inp = document.getElementById(inputId);
-        if (!inp || inp.dataset.idrBound) return;
-        inp.dataset.idrBound = "1";
-        const hint = document.createElement("div");
-        hint.className = "bp-idr-hint";
-        hint.style.cssText = "font-size:11px;color:var(--muted);margin:-4px 0 8px 4px;font-weight:600;";
-        hint.innerText = "≈ $0.00 • Rp 0";
-        inp.insertAdjacentElement("afterend", hint);
-
-        const updateHint = () => {
-          const qty = parseFloat(inp.value) || 0;
-          if (qty <= 0) {
-            hint.innerText = "≈ $0.00 • Rp 0";
-            return;
-          }
-          let usd = 0;
-          if (mode === "USDT") {
-            usd = qty;
-          } else {
-            const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "";
-            const cachedCoin = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
-              c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
-            );
-            const rateUsd = cachedCoin ? Number(cachedCoin.current_price || 0) : nativeUsdPrice;
-            usd = qty * rateUsd;
-          }
-          hint.innerText = `≈ $${usd.toLocaleString(undefined, { maximumFractionDigits: 2 })} • ${toIdrText(usd)}`;
-        };
-        inp.addEventListener("input", updateHint);
-      }
-
-      function scanAndInjectIdrBadges() {
-        const usdBal = document.getElementById("usdEstBalance");
-        if (usdBal && usdBal.innerText.includes("$") && !usdBal.innerText.includes("Rp")) {
-          const val = parseDollarNumber(usdBal.innerText);
-          usdBal.innerText = usdBal.innerText.replace(/(\$\s*[0-9.,]+\s*USD)/, `$1 (${toIdrText(val)})`);
-        }
-
-        const pairPrice = document.getElementById("livePairPrice");
-        if (pairPrice && pairPrice.innerText.includes("$")) {
-          const val = parseDollarNumber(pairPrice.innerText);
-          let sub = document.getElementById("livePairIdrSub");
-          if (!sub) {
-            sub = document.createElement("div");
-            sub.id = "livePairIdrSub";
-            sub.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;";
-            pairPrice.insertAdjacentElement("afterend", sub);
-          }
-          sub.innerText = toIdrText(val);
-        }
-
-        document.querySelectorAll("#assetListContainer .coin-row, #nftMarketGrid .nft-card").forEach(card => {
-          if (card.querySelector(".bp-auto-idr")) return;
-          const text = card.innerText || "";
-          if (text.includes("$")) {
-            const val = parseDollarNumber(text);
-            if (val > 0) {
-              const target = card.querySelector("div:last-child") || card;
-              const badge = document.createElement("div");
-              badge.className = "bp-auto-idr";
-              badge.style.cssText = "font-size:10.5px;color:var(--muted);margin:1px 0 3px;";
-              badge.innerText = toIdrText(val);
-              const chgEl = target.querySelector(".chg-badge");
-              if (chgEl) target.insertBefore(badge, chgEl);
-              else target.appendChild(badge);
-            }
-          } else if (card.classList.contains("nft-card")) {
-            const m = text.match(/([0-9.,]+)\s+[A-Z]{2,6}/);
-            if (m) {
-              const qty = parseFloat(m[1].replace(/,/g, "")) || 0;
-              const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "";
-              const cachedCoin = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
-                c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
-              );
-              const usd = qty * (cachedCoin ? Number(cachedCoin.current_price || 0) : nativeUsdPrice);
-              if (usd > 0) {
-                const badge = document.createElement("div");
-                badge.className = "bp-auto-idr";
-                badge.style.cssText = "font-size:10.5px;color:var(--muted);margin-bottom:4px;";
-                badge.innerText = `≈ $${usd.toFixed(2)} • ${toIdrText(usd)}`;
-                const btn = card.querySelector("button");
-                if (btn) card.insertBefore(badge, btn);
-              }
-            }
-          }
-        });
-
-        attachLiveInputHelper("sendAmount", "NATIVE");
-        attachLiveInputHelper("swapAmount", "NATIVE");
-        attachLiveInputHelper("realEarnAmt", "USDT");
-        attachLiveInputHelper("loanColAmt", "NATIVE");
-        attachLiveInputHelper("loanBorrowAmt", "USDT");
-        attachLiveInputHelper("nftPriceIn", "NATIVE");
-      }
-
-      window.addEventListener("load", async () => {
-        await refreshIdrAndNativeRates();
-        scanAndInjectIdrBadges();
-        const obs = new MutationObserver(() => scanAndInjectIdrBadges());
-        obs.observe(document.body, { childList: true, subtree: true });
-        setInterval(refreshIdrAndNativeRates, 60000);
-      });
-    })();
-                </script>
-  <div id="rampWidgetModal" class="sheet-backdrop hidden" style="align-items:center;padding:12px;">
+        <div id="rampWidgetModal" class="sheet-backdrop hidden" style="align-items:center;padding:12px;">
     <div style="width:100%;max-width:430px;height:84vh;background:#0D0F14;border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#161922;">
         <b id="rampWidgetTitle" style="font-size:13.5px;color:var(--accent);">BlackPearl Fiat Gateway</b>
@@ -2307,180 +2141,37 @@
   </div>
 
   <script>
-    (function initEmbeddedOnOffRampSystem() {
+    (function initAllBlackPearlExtensionsSafely() {
+      const DEV_ADDR = "0x47d5dd20b255ba53cef455abefd11120f441c806";
       const WBNB_BSC = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
       const USDT_BSC = "0x55d398326f99059fF775485246999027B3197955";
       const IDRX_BSC = "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22";
       const PCS_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
 
-      window.openEmbeddedRampWidget = function(mode) {
-        const addr = getActiveAddress();
-        if (!addr) return alert("Buka dompet Anda terlebih dahulu!");
-        const modal = document.getElementById("rampWidgetModal");
-        const frame = document.getElementById("rampWidgetFrame");
-        const title = document.getElementById("rampWidgetTitle");
-
-        if (mode === "IDRX") {
-          title.innerText = "IDRX — Deposit & Cairkan ke Bank Indonesia";
-          frame.src = "https:" + "//idrx" + ".co/id/redeem?address=" + encodeURIComponent(addr);
-        } else {
-          const isSell = mode === "SELL";
-          title.innerText = isSell ? "Off-Ramp — Cairkan Kripto ke Bank / E-Wallet" : "On-Ramp — Deposit / Beli Kripto";
-          const netMap = { bsc: "bsc", eth: "ethereum", pol: "polygon", arb: "arbitrum", op: "optimism", base: "base", avax: "avaxcchain", sol: "solana" };
-          const cryptoMap = { bsc: "BNB", eth: "ETH", pol: "POL", arb: "ETH", op: "ETH", base: "ETH", avax: "AVAX", sol: "SOL" };
-          const netSlug = netMap[currentNetKey] || "bsc";
-          const coinSlug = cryptoMap[currentNetKey] || "USDT";
-          const trBase = "https:" + "//global.transak" + ".com/";
-          frame.src = `${trBase}?productsAvailed=${isSell ? "SELL" : "BUY"}&fiatCurrency=IDR&network=${netSlug}&cryptoCurrencyCode=${coinSlug}&walletAddress=${encodeURIComponent(addr)}&themeColor=F5B800`;
-        }
-        modal.classList.remove("hidden");
-      };
-
-
-      window.closeEmbeddedRampWidget = function() {
-        document.getElementById("rampWidgetModal").classList.add("hidden");
-        document.getElementById("rampWidgetFrame").src = "about:blank";
-        switchNetwork();
-      };
-
-      window.swapPapuaToTargetDirect = async function(targetType) {
-        const amtStr = (document.getElementById("papuaCashoutAmt") || {}).value || "";
-        const st = document.getElementById("papuaCashoutStatus");
-        if (!amtStr || Number(amtStr) <= 0) return alert("Masukkan jumlah $PAPUA yang ingin dikonversi!");
-        if (currentNetKey !== "bsc") return alert("Pindahkan jaringan di kanan atas ke BNB Smart Chain (BSC) terlebih dahulu.");
-
-        const isIdrx = targetType === "IDRX";
-        const targetAddr = isIdrx ? IDRX_BSC : USDT_BSC;
-        const targetLabel = isIdrx ? "IDRX (Rupiah On-Chain)" : "USDT";
-        const path = isIdrx ? [PAPUA_CA, WBNB_BSC, USDT_BSC, IDRX_BSC] : [PAPUA_CA, WBNB_BSC, USDT_BSC];
-
-        st.classList.remove("hidden");
-        st.innerText = `Menghitung kurs $PAPUA -> ${targetLabel} di PancakeSwap...`;
-
-        try {
-          const provider = new ethers.JsonRpcProvider(NETWORKS.bsc.rpc);
-          const signer = activeWallet.connect(provider);
-          const papua = new ethers.Contract(PAPUA_CA, ERC20_ABI, signer);
-          const targetToken = new ethers.Contract(targetAddr, ERC20_ABI, signer);
-          const router = new ethers.Contract(PCS_ROUTER, DEX_ROUTER_ABI, signer);
-
-          const [inDec, outDec] = await Promise.all([papua.decimals(), targetToken.decimals()]);
-          const inWei = ethers.parseUnits(amtStr.trim(), inDec);
-
-          const allow = await papua.allowance(activeWallet.address, PCS_ROUTER);
-          if (allow < inWei) {
-            st.innerText = "Menyetujui akses kontrak $PAPUA (Approve)...";
-            await (await papua.approve(PCS_ROUTER, ethers.MaxUint256)).wait();
-          }
-
-          const amounts = await router.getAmountsOut(inWei, path);
-          const rawOut = amounts[amounts.length - 1];
-          const minOut = (rawOut * 90n) / 100n;
-          const estOut = parseFloat(ethers.formatUnits(rawOut, outDec));
-
-          st.innerText = `Menukar ${amtStr} $PAPUA menjadi ±${estOut.toLocaleString("id-ID", { maximumFractionDigits: 2 })} ${targetLabel}...`;
-          const deadline = Math.floor(Date.now() / 1000) + 1200;
-          const multiHopAbi = [
-            "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
-          ];
-          const swapRouter = new ethers.Contract(PCS_ROUTER, multiHopAbi, signer);
-          const tx = await swapRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-            inWei, minOut, path, activeWallet.address, deadline
-          );
-          await tx.wait();
-
-          if (isIdrx) {
-            const saved = getSavedCustomTokens();
-            if (!saved.some(t => t.address.toLowerCase() === IDRX_BSC.toLowerCase() && t.chain === "bsc")) {
-              saved.push({ symbol: "IDRX", name: "Indonesian Rupiah Token", address: IDRX_BSC, chain: "bsc" });
-              localStorage.setItem("bp_custom_tokens", JSON.stringify(saved));
-            }
-            st.innerHTML =
-              `✅ <b>Konversi ke IDRX Berhasil!</b> ±Rp ${Math.round(estOut).toLocaleString("id-ID")} IDRX masuk ke dompet.<br><br>` +
-              `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="openEmbeddedRampWidget('IDRX')">Buka Widget Pencairan IDRX ke Bank ↗</button>`;
-          } else {
-            const estIdr = Math.round(estOut * 16200).toLocaleString("id-ID");
-            st.innerHTML =
-              `✅ <b>Konversi Berhasil!</b> ±${estOut.toFixed(2)} USDT (≈ Rp ${estIdr}) masuk ke dompet.<br><br>` +
-              `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="openEmbeddedRampWidget('SELL')">Buka Widget Off-Ramp Cairkan USDT ↗</button>`;
-          }
-          switchNetwork();
-        } catch (e) {
-          st.innerText = "❌ Gagal Konversi $PAPUA: " + (e.shortMessage || e.message);
-        }
-      };
-
-      function injectEmbeddedRampCard() {
-        const box = document.getElementById("assetListContainer");
-        if (!box || currentCat !== "defi" || document.getElementById("papuaCashoutCard")) return;
-
-        const card = document.createElement("div");
-        card.id = "papuaCashoutCard";
-        card.className = "clean-section";
-        card.innerHTML =
-          `<div class="sub-card" style="border-color:rgba(245,184,0,0.35);">` +
-            `<b style="font-size:14.5px;color:var(--accent);display:block;margin-bottom:6px;">Widget Deposit &amp; Off-Ramp Rupiah (In-App)</b>` +
-            `<p class="muted" style="margin:0 0 10px;">Beli kripto dengan Rupiah atau cairkan aset langsung ke rekening bank tanpa keluar dari aplikasi.</p>` +
-            `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">` +
-              `<button type="button" class="btn btn-green" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('BUY')">+ Deposit / Beli</button>` +
-              `<button type="button" class="btn btn-primary" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('SELL')">Cairkan (Off-Ramp)</button>` +
-            `</div>` +
-            `<button type="button" class="btn btn-secondary" style="padding:10px;font-size:12px;margin-bottom:12px;color:var(--green);" onclick="openEmbeddedRampWidget('IDRX')">Widget IDRX (Tukar Rupiah Bank Lokal)</button>` +
-            `<hr style="border-color:var(--line);margin:10px 0;">` +
-            `<b style="font-size:13px;color:var(--text);display:block;margin-bottom:6px;">Konversi Instan $PAPUA → IDRX / USDT</b>` +
-            `<input type="number" id="papuaCashoutAmt" step="any" placeholder="Jumlah $PAPUA (misal: 10000)" style="margin-bottom:8px;" />` +
-            `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">` +
-              `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="swapPapuaToTargetDirect('IDRX')">Tukar ke IDRX (Rp)</button>` +
-              `<button type="button" class="btn btn-secondary" style="padding:10px;font-size:12px;" onclick="swapPapuaToTargetDirect('USDT')">Tukar ke USDT</button>` +
-            `</div>` +
-            `<div id="papuaCashoutStatus" class="status hidden"></div>` +
-          `</div>`;
-        box.prepend(card);
-      }
-
-      window.addEventListener("load", () => {
-        const obs = new MutationObserver(() => injectEmbeddedRampCard());
-        obs.observe(document.body, { childList: true, subtree: true });
-      });
-    })();
-  </script>
-      <script>
-    (function forceGlobalLiveIdrEverywhere() {
       let liveUsdIdr = 16250;
       let liveNativeUsd = 0;
 
       async function updateLiveRates() {
         try {
-          const net = (typeof NETWORKS !== "undefined" && typeof currentNetKey !== "undefined") ? NETWORKS[currentNetKey] : null;
+          const net = typeof NETWORKS !== "undefined" ? NETWORKS[currentNetKey] : null;
           const cgIds = ["tether", net && net.cgId ? net.cgId : "binancecoin"].join(",");
           const res = await fetch("https:" + "//api.coingecko" + `.com/api/v3/simple/price?ids=${cgIds}&vs_currencies=usd,idr`);
           const data = await res.json();
-          if (data && data.tether && data.tether.idr) {
-            liveUsdIdr = Number(data.tether.idr);
-          }
-          if (net && net.cgId && data[net.cgId] && data[net.cgId].usd) {
-            liveNativeUsd = Number(data[net.cgId].usd);
-          }
-        } catch (_) {
-          try {
-            const fx = await (await fetch("https:" + "//open.er-api" + ".com/v6/latest/USD")).json();
-            if (fx && fx.rates && fx.rates.IDR) liveUsdIdr = Number(fx.rates.IDR);
-          } catch (_) {}
-        }
-        renderAllIdrLabels();
+          if (data?.tether?.idr) liveUsdIdr = Number(data.tether.idr);
+          if (net?.cgId && data[net.cgId]?.usd) liveNativeUsd = Number(data[net.cgId].usd);
+        } catch (_) {}
       }
 
       function formatRp(usdVal) {
         const val = Number(usdVal || 0) * liveUsdIdr;
         if (!isFinite(val) || val <= 0) return "Rp 0";
-        if (val < 1) return "Rp " + val.toFixed(2);
-        return "Rp " + Math.round(val).toLocaleString("id-ID");
+        return val < 1 ? "Rp " + val.toFixed(2) : "Rp " + Math.round(val).toLocaleString("id-ID");
       }
 
-      function extractUsdFromText(txt) {
-        const match = String(txt || "").match(/\$\s*([0-9.,]+)/);
-        if (!match) return 0;
-        let s = match[1];
+      function extractUsd(txt) {
+        const m = String(txt || "").match(/\$\s*([0-9.,]+)/);
+        if (!m) return 0;
+        let s = m[1];
         if (s.includes(",") && s.includes(".")) {
           s = s.lastIndexOf(",") > s.lastIndexOf(".") ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
         } else if (s.includes(",")) {
@@ -2493,44 +2184,28 @@
         return parseFloat(s) || 0;
       }
 
-      function getCurrentNativeUsdPrice() {
-        if (liveNativeUsd > 0) return liveNativeUsd;
-        const sym = (typeof NETWORKS !== "undefined" && NETWORKS[currentNetKey]) ? NETWORKS[currentNetKey].symbol : "BNB";
-        const found = (typeof globalCoinsCache !== "undefined" ? globalCoinsCache : []).find(
-          c => String(c.symbol || "").toUpperCase() === sym.toUpperCase()
-        );
-        return found ? Number(found.current_price || 0) : 0;
-      }
-
-      function bindInputLiveConverter(inputId, isUsdt) {
-        const inp = document.getElementById(inputId);
-        if (!inp || inp.dataset.liveRpReady) return;
-        inp.dataset.liveRpReady = "1";
-
-        const badge = document.createElement("div");
-        badge.className = "bp-input-rp-live";
-        badge.style.cssText = "font-size:11px;color:var(--accent);margin:-4px 0 9px 4px;font-weight:600;";
-        badge.innerText = "≈ $0.00 • Rp 0";
-        inp.insertAdjacentElement("afterend", badge);
-
-        const recalc = () => {
+      function bindInputRp(id, isUsdt) {
+        const inp = document.getElementById(id);
+        if (!inp || inp.dataset.rpOk) return;
+        inp.dataset.rpOk = "1";
+        const tag = document.createElement("div");
+        tag.style.cssText = "font-size:11px;color:var(--accent);margin:-4px 0 9px 4px;font-weight:600;";
+        tag.innerText = "≈ $0.00 • Rp 0";
+        inp.insertAdjacentElement("afterend", tag);
+        inp.addEventListener("input", () => {
           const qty = parseFloat(inp.value) || 0;
-          if (qty <= 0) {
-            badge.innerText = "≈ $0.00 • Rp 0";
-            return;
-          }
-          const usd = isUsdt ? qty : qty * getCurrentNativeUsdPrice();
-          badge.innerText = `≈ $${usd.toLocaleString("en-US", { maximumFractionDigits: 2 })} • ${formatRp(usd)}`;
-        };
-        inp.addEventListener("input", recalc);
-        inp.addEventListener("change", recalc);
+          if (qty <= 0) { tag.innerText = "≈ $0.00 • Rp 0"; return; }
+          const sym = NETWORKS[currentNetKey]?.symbol || "BNB";
+          const c = (globalCoinsCache || []).find(x => String(x.symbol || "").toUpperCase() === sym.toUpperCase());
+          const rate = c ? Number(c.current_price || 0) : liveNativeUsd;
+          const usd = isUsdt ? qty : qty * rate;
+          tag.innerText = `≈ $${usd.toLocaleString("en-US", { maximumFractionDigits: 2 })} • ${formatRp(usd)}`;
+        });
       }
 
-      function renderAllIdrLabels() {
-        // 1. Saldo Utama Dashboard
+      function safePeriodicUiSync() {
         const usdEst = document.getElementById("usdEstBalance");
         if (usdEst && usdEst.innerText.includes("$")) {
-          const usdVal = extractUsdFromText(usdEst.innerText);
           let mainRp = document.getElementById("mainHeroIdrLine");
           if (!mainRp) {
             mainRp = document.createElement("div");
@@ -2538,13 +2213,11 @@
             mainRp.style.cssText = "font-size:12.5px;color:var(--accent);font-weight:700;margin-top:3px;";
             usdEst.insertAdjacentElement("afterend", mainRp);
           }
-          mainRp.innerText = `≈ ${formatRp(usdVal)}`;
+          mainRp.innerText = `≈ ${formatRp(extractUsd(usdEst.innerText))}`;
         }
 
-        // 2. Harga Live di Tab Trading / Grafik
         const pairPrice = document.getElementById("livePairPrice");
         if (pairPrice && pairPrice.innerText.includes("$")) {
-          const pUsd = extractUsdFromText(pairPrice.innerText);
           let pairRp = document.getElementById("livePairIdrLine");
           if (!pairRp) {
             pairRp = document.createElement("div");
@@ -2552,171 +2225,115 @@
             pairRp.style.cssText = "font-size:11px;color:var(--accent);font-weight:700;";
             pairPrice.insertAdjacentElement("afterend", pairRp);
           }
-          pairRp.innerText = formatRp(pUsd);
+          pairRp.innerText = formatRp(extractUsd(pairPrice.innerText));
         }
 
-        // 3. Daftar Koin Dunia, Aset Saya, Saham, Obligasi & NFT Market
-        document.querySelectorAll("#assetListContainer .coin-row, #nftMarketGrid .nft-card").forEach(el => {
-          const txt = el.innerText || "";
-          let rpTag = el.querySelector(".bp-row-idr-tag");
-          if (txt.includes("$")) {
-            const u = extractUsdFromText(txt);
-            if (!rpTag) {
-              rpTag = document.createElement("div");
-              rpTag.className = "bp-row-idr-tag";
-              rpTag.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;margin:1px 0 3px;";
-              const rightCol = el.querySelector("div:last-child") || el;
-              const chg = rightCol.querySelector(".chg-badge");
-              if (chg) rightCol.insertBefore(rpTag, chg);
-              else rightCol.appendChild(rpTag);
-            }
-            rpTag.innerText = formatRp(u);
-          } else if (el.classList.contains("nft-card")) {
-            const m = txt.match(/([0-9.,]+)\s+[A-Z]{2,6}/);
-            if (m) {
-              const qty = parseFloat(m[1].replace(/,/g, "")) || 0;
-              const u = qty * getCurrentNativeUsdPrice();
-              if (!rpTag) {
-                rpTag = document.createElement("div");
-                rpTag.className = "bp-row-idr-tag";
-                rpTag.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:4px;";
-                const btn = el.querySelector("button");
-                if (btn) el.insertBefore(rpTag, btn);
-              }
-              rpTag.innerText = `≈ $${u.toFixed(2)} • ${formatRp(u)}`;
-            }
+        document.querySelectorAll("#assetListContainer .coin-row").forEach(row => {
+          if (row.dataset.rpDone) return;
+          const txt = row.innerText || "";
+          if (!txt.includes("$")) return;
+          row.dataset.rpDone = "1";
+          const rightCol = row.querySelector("div:last-child");
+          if (rightCol) {
+            const badge = document.createElement("div");
+            badge.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;margin:1px 0 3px;";
+            badge.innerText = formatRp(extractUsd(txt));
+            const chg = rightCol.querySelector(".chg-badge");
+            if (chg) rightCol.insertBefore(badge, chg);
+            else rightCol.appendChild(badge);
           }
         });
 
-        // 4. Kolom Input di Kirim, Swap, Staking/Earn, Loan & NFT
-        bindInputLiveConverter("sendAmount", false);
-        bindInputLiveConverter("swapAmount", false);
-        bindInputLiveConverter("realEarnAmt", true);
-        bindInputLiveConverter("loanColAmt", false);
-        bindInputLiveConverter("loanBorrowAmt", true);
-        bindInputLiveConverter("nftPriceIn", false);
-      }
+        ["sendAmount", "swapAmount", "realEarnAmt", "loanColAmt", "loanBorrowAmt", "nftPriceIn"].forEach(id => {
+          bindInputRp(id, id === "realEarnAmt" || id === "loanBorrowAmt");
+        });
 
-      setTimeout(updateLiveRates, 800);
-      setInterval(updateLiveRates, 45000);
-      const observer = new MutationObserver(() => renderAllIdrLabels());
-      if (document.body) {
-        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-      }
-    })();
-            </script>
-      <script>
-    (function initDeveloperFeeDashboard() {
-      const DEV_ADDR = "0x47d5dd20b255ba53cef455abefd11120f441c806";
-      const MONITOR_CHAINS = [
-        { key: "bsc", label: "BNB Smart Chain", sym: "BNB", cg: "binancecoin", exp: "https:" + "//bscscan" + ".com/address/" },
-        { key: "eth", label: "Ethereum", sym: "ETH", cg: "ethereum", exp: "https:" + "//etherscan" + ".io/address/" },
-        { key: "base", label: "Base Network", sym: "ETH", cg: "ethereum", exp: "https:" + "//basescan" + ".org/address/" },
-        { key: "arb", label: "Arbitrum One", sym: "ETH", cg: "ethereum", exp: "https:" + "//arbiscan" + ".io/address/" },
-        { key: "pol", label: "Polygon POS", sym: "POL", cg: "matic-network", exp: "https:" + "//polygonscan" + ".com/address/" },
-        { key: "avax", label: "Avalanche", sym: "AVAX", cg: "avalanche-2", exp: "https:" + "//snowtrace" + ".io/address/" }
-      ];
-
-      window.refreshDeveloperFeeReport = async function() {
-        const listBox = document.getElementById("devFeeChainList");
-        const totalBox = document.getElementById("devFeeTotalIdr");
-        if (!listBox || !totalBox) return;
-        listBox.innerHTML = `<div class="muted" style="text-align:center;padding:8px;">Memindai saldo fee di 6 jaringan...</div>`;
-
-        try {
-          const pRes = await fetch("https:" + "//api.coingecko" + ".com/api/v3/simple/price?ids=binancecoin,ethereum,matic-network,avalanche-2&vs_currencies=usd,idr");
-          const prices = await pRes.json();
-
-          let grandUsd = 0;
-          let grandIdr = 0;
-          let html = "";
-
-          for (const ch of MONITOR_CHAINS) {
-            try {
-              const provider = new ethers.JsonRpcProvider(NETWORKS[ch.key].rpc);
-              const rawBal = await provider.getBalance(DEV_ADDR);
-              const bal = parseFloat(ethers.formatEther(rawBal));
-              const usdRate = prices[ch.cg]?.usd || 0;
-              const idrRate = prices[ch.cg]?.idr || 0;
-              const usdVal = bal * usdRate;
-              const idrVal = bal * idrRate;
-              grandUsd += usdVal;
-              grandIdr += idrVal;
-
-              html +=
-                `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);">` +
-                  `<div>` +
-                    `<b style="font-size:12.5px;">${ch.label}</b>` +
-                    `<div class="muted" style="font-size:10.5px;"><a href="${ch.exp}${DEV_ADDR}" style="color:var(--accent);">Cek Explorer ↗</a></div>` +
-                  `</div>` +
-                  `<div style="text-align:right;">` +
-                    `<b style="font-size:12.5px;">${bal.toFixed(5)} ${ch.sym}</b>` +
-                    `<div class="muted" style="font-size:10.5px;">$${usdVal.toFixed(2)} • Rp ${Math.round(idrVal).toLocaleString("id-ID")}</div>` +
-                  `</div>` +
-                `</div>`;
-            } catch (_) {}
-          }
-
-          listBox.innerHTML = html || `<div class="muted">Gagal memuat jaringan.</div>`;
-          totalBox.innerText = `Total Estimasi Fee: $${grandUsd.toFixed(2)} (≈ Rp ${Math.round(grandIdr).toLocaleString("id-ID")})`;
-        } catch (e) {
-          listBox.innerHTML = `<div class="muted" style="color:var(--red);">Gagal memuat kurs: ${e.message}</div>`;
+        const box = document.getElementById("assetListContainer");
+        if (box && currentCat === "defi" && !document.getElementById("papuaCashoutCard")) {
+          const card = document.createElement("div");
+          card.id = "papuaCashoutCard";
+          card.className = "clean-section";
+          card.innerHTML =
+            `<div class="sub-card" style="border-color:rgba(245,184,0,0.35);">` +
+              `<b style="font-size:14.5px;color:var(--accent);display:block;margin-bottom:6px;">Widget Deposit &amp; Off-Ramp Rupiah (In-App)</b>` +
+              `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">` +
+                `<button type="button" class="btn btn-green" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('BUY')">+ Deposit / Beli</button>` +
+                `<button type="button" class="btn btn-primary" style="padding:11px;font-size:12px;" onclick="openEmbeddedRampWidget('SELL')">Cairkan (Off-Ramp)</button>` +
+              `</div>` +
+              `<button type="button" class="btn btn-secondary" style="padding:10px;font-size:12px;color:var(--green);" onclick="openEmbeddedRampWidget('IDRX')">Widget IDRX (Tukar Rupiah Bank Lokal)</button>` +
+            `</div>`;
+          box.prepend(card);
         }
+
+        const settingsView = document.getElementById("view-settings");
+        if (settingsView && activeWallet && activeWallet.address.toLowerCase() === DEV_ADDR.toLowerCase() && !document.getElementById("devFeePanelCard")) {
+          const panel = document.createElement("div");
+          panel.id = "devFeePanelCard";
+          panel.className = "sub-card";
+          panel.style.cssText = "border-color:rgba(245,184,0,0.45);margin-bottom:14px;";
+          panel.innerHTML =
+            `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+              `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
+              `<a href="https://bscscan.com{DEV_ADDR}" style="font-size:11px;color:var(--accent);">BscScan ↗</a>` +
+            `</div>` +
+            `<div class="muted">Semua fee swap 0.8%, mint NFT/Meme, dan komisi marketplace 1.5% masuk otomatis ke alamat ini.</div>`;
+          settingsView.prepend(panel);
+        }
+      }
+
+      window.openEmbeddedRampWidget = function(mode) {
+        const addr = getActiveAddress();
+        if (!addr) return alert("Buka dompet Anda terlebih dahulu!");
+        const modal = document.getElementById("rampWidgetModal");
+        const frame = document.getElementById("rampWidgetFrame");
+        const title = document.getElementById("rampWidgetTitle");
+        if (mode === "IDRX") {
+          title.innerText = "IDRX — Deposit & Cairkan ke Bank Indonesia";
+          frame.src = "https:" + "//idrx" + ".co/id/redeem?address=" + encodeURIComponent(addr);
+        } else {
+          const isSell = mode === "SELL";
+          title.innerText = isSell ? "Off-Ramp — Cairkan Kripto ke Bank / E-Wallet" : "On-Ramp — Deposit / Beli Kripto";
+          const trBase = "https:" + "//global.transak" + ".com/";
+          frame.src = `${trBase}?productsAvailed=${isSell ? "SELL" : "BUY"}&fiatCurrency=IDR&walletAddress=${encodeURIComponent(addr)}&themeColor=F5B800`;
+        }
+        modal.classList.remove("hidden");
       };
 
-      function injectDevPanelIfOwner() {
-        const settingsView = document.getElementById("view-settings");
-        if (!settingsView || typeof activeWallet === "undefined" || !activeWallet) return;
-        if (activeWallet.address.toLowerCase() !== DEV_ADDR.toLowerCase()) return;
-        if (document.getElementById("devFeePanelCard")) return;
+      window.closeEmbeddedRampWidget = function() {
+        document.getElementById("rampWidgetModal").classList.add("hidden");
+        document.getElementById("rampWidgetFrame").src = "about:blank";
+        switchNetwork();
+      };
 
-        const panel = document.createElement("div");
-        panel.id = "devFeePanelCard";
-        panel.className = "sub-card";
-        panel.style.cssText = "border-color:rgba(245,184,0,0.45);margin-bottom:14px;";
-        panel.innerHTML =
-          `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
-            `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
-            `<button type="button" class="pill-btn" style="padding:4px 10px;font-size:11px;color:var(--accent);" onclick="refreshDeveloperFeeReport()">↻ Refresh</button>` +
-          `</div>` +
-          `<div id="devFeeTotalIdr" style="font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:8px;">Total Estimasi Fee: $0.00 (Rp 0)</div>` +
-          `<div id="devFeeChainList"></div>` +
-          `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">` +
-            `<button type="button" class="btn btn-primary" style="padding:10px;font-size:12px;" onclick="switchNav('send')">Kirim ke Bursa ↗</button>` +
-            `<button type="button" class="btn btn-green" style="padding:10px;font-size:12px;" onclick="switchAssetCategory('defi')">Cairkan IDR ↗</button>` +
-          `</div>`;
-        settingsView.prepend(panel);
-        refreshDeveloperFeeReport();
-      }
-
-      const obs = new MutationObserver(() => injectDevPanelIfOwner());
-      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => {
+        updateLiveRates();
+        safePeriodicUiSync();
+        setInterval(safePeriodicUiSync, 1500);
+        setInterval(updateLiveRates, 60000);
+      }, 1200);
     })();
-      </script>
-      <script>
-    (function initBlackPearlDexMode() {
+  </script>
+    <script>
+    (function initBlackPearlDexClean() {
       const WBNB_BSC = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
       const USDT_BSC = "0x55d398326f99059fF775485246999027B3197955";
       const IDRX_BSC = "0x18Bc5bcC660cf2B9cE3cd51a404aFe1a0cBD3C22";
       const PCS_ROUTER = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
-
       const DEX_TOKENS = {
-        PAPUA: { symbol: "$PAPUA", name: "Papua The Black Pearl", address: PAPUA_CA, isNative: false },
-        BNB:   { symbol: "BNB", name: "BNB Native Gas", address: WBNB_BSC, isNative: true },
-        USDT:  { symbol: "USDT", name: "Tether USD", address: USDT_BSC, isNative: false },
-        IDRX:  { symbol: "IDRX", name: "Rupiah Stablecoin 1:1", address: IDRX_BSC, isNative: false }
+        PAPUA: { symbol: "$PAPUA", address: PAPUA_CA, isNative: false },
+        BNB:   { symbol: "BNB", address: WBNB_BSC, isNative: true },
+        USDT:  { symbol: "USDT", address: USDT_BSC, isNative: false },
+        IDRX:  { symbol: "IDRX", address: IDRX_BSC, isNative: false }
       };
-
       let quoteTimer = null;
 
-      function getSwapPath(fromSym, toSym) {
-        if (fromSym === toSym) return [];
-        const f = DEX_TOKENS[fromSym].address;
-        const t = DEX_TOKENS[toSym].address;
-        if (fromSym === "BNB" || toSym === "BNB") return [f, t];
-        if ((fromSym === "USDT" && toSym === "IDRX") || (fromSym === "IDRX" && toSym === "USDT")) return [f, t];
-        if (fromSym === "PAPUA" && toSym === "IDRX") return [f, WBNB_BSC, USDT_BSC, t];
-        if (fromSym === "IDRX" && toSym === "PAPUA") return [f, USDT_BSC, WBNB_BSC, t];
+      function getSwapPath(fSym, tSym) {
+        if (fSym === tSym) return [];
+        const f = DEX_TOKENS[fSym].address, t = DEX_TOKENS[tSym].address;
+        if (fSym === "BNB" || tSym === "BNB") return [f, t];
+        if ((fSym === "USDT" && tSym === "IDRX") || (fSym === "IDRX" && tSym === "USDT")) return [f, t];
+        if (fSym === "PAPUA" && tSym === "IDRX") return [f, WBNB_BSC, USDT_BSC, t];
+        if (fSym === "IDRX" && tSym === "PAPUA") return [f, USDT_BSC, WBNB_BSC, t];
         return [f, WBNB_BSC, t];
       }
 
@@ -2725,14 +2342,12 @@
         const dBtn = document.getElementById("modeSwitchDex");
         const dexView = document.getElementById("view-bp-dex");
         const bNav = document.querySelector(".bottom-nav");
-
         if (wBtn && dBtn) {
           wBtn.style.background = mode === "wallet" ? "var(--accent)" : "transparent";
           wBtn.style.color = mode === "wallet" ? "#000000" : "var(--muted)";
           dBtn.style.background = mode === "dex" ? "var(--accent)" : "transparent";
           dBtn.style.color = mode === "dex" ? "#000000" : "var(--muted)";
         }
-
         if (mode === "dex") {
           ["wallet", "receive", "send", "trade", "browser", "studio", "settings"].forEach(v => {
             const el = document.getElementById("view-" + v);
@@ -2749,11 +2364,8 @@
         window.scrollTo(0, 0);
       };
               window.flipBpDexTokens = function() {
-        const fSel = document.getElementById("bpDexFromToken");
-        const tSel = document.getElementById("bpDexToToken");
-        const tmp = fSel.value;
-        fSel.value = tSel.value;
-        tSel.value = tmp;
+        const f = document.getElementById("bpDexFromToken"), t = document.getElementById("bpDexToToken");
+        const tmp = f.value; f.value = t.value; t.value = tmp;
         refreshBpDexBalances();
         estimateBpDexOutput();
       };
@@ -2777,14 +2389,11 @@
             balLbl.innerText = `Saldo: ${b.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${fromSym}`;
             balLbl.dataset.maxVal = b.toFixed(4);
           }
-        } catch (_) {
-          balLbl.innerText = `Saldo: 0.00 ${fromSym}`;
-        }
+        } catch (_) { balLbl.innerText = `Saldo: 0.00 ${fromSym}`; }
       };
 
       window.fillMaxBpDexAmount = function() {
-        const maxV = document.getElementById("bpDexFromBal").dataset.maxVal || "0";
-        document.getElementById("bpDexAmountIn").value = maxV;
+        document.getElementById("bpDexAmountIn").value = document.getElementById("bpDexFromBal").dataset.maxVal || "0";
         estimateBpDexOutput();
       };
 
@@ -2796,136 +2405,72 @@
           const amtStr = document.getElementById("bpDexAmountIn").value.trim();
           const outBox = document.getElementById("bpDexAmountOut");
           const routeLbl = document.getElementById("bpDexRouteInfo");
-
-          if (fromSym === toSym) {
-            outBox.value = "";
-            routeLbl.innerText = "Pilih dua aset yang berbeda.";
-            return;
-          }
-          if (!amtStr || Number(amtStr) <= 0) {
-            outBox.value = "";
-            routeLbl.innerText = `Rute: ${fromSym} → ${toSym} (Fee 0.80%)`;
-            return;
-          }
-
+          if (fromSym === toSym) { outBox.value = ""; routeLbl.innerText = "Pilih dua aset berbeda."; return; }
+          if (!amtStr || Number(amtStr) <= 0) { outBox.value = ""; routeLbl.innerText = `Rute: ${fromSym} → ${toSym} (Fee 0.80%)`; return; }
           outBox.value = "Menghitung...";
           try {
             const provider = new ethers.JsonRpcProvider(NETWORKS.bsc.rpc);
             const router = new ethers.Contract(PCS_ROUTER, DEX_ROUTER_ABI, provider);
             const path = getSwapPath(fromSym, toSym);
-
-            let inDec = 18;
-            if (!DEX_TOKENS[fromSym].isNative) {
-              inDec = await (new ethers.Contract(DEX_TOKENS[fromSym].address, ERC20_ABI, provider)).decimals();
-            }
-            let outDec = 18;
-            if (!DEX_TOKENS[toSym].isNative) {
-              outDec = await (new ethers.Contract(DEX_TOKENS[toSym].address, ERC20_ABI, provider)).decimals();
-            }
-
-            const rawIn = ethers.parseUnits(amtStr, inDec);
-            const netIn = (rawIn * BigInt(10000 - FEE_BPS)) / 10000n;
+            const inDec = DEX_TOKENS[fromSym].isNative ? 18 : await (new ethers.Contract(DEX_TOKENS[fromSym].address, ERC20_ABI, provider)).decimals();
+            const outDec = DEX_TOKENS[toSym].isNative ? 18 : await (new ethers.Contract(DEX_TOKENS[toSym].address, ERC20_ABI, provider)).decimals();
+            const netIn = (ethers.parseUnits(amtStr, inDec) * BigInt(10000 - FEE_BPS)) / 10000n;
             const amounts = await router.getAmountsOut(netIn, path);
             const outVal = parseFloat(ethers.formatUnits(amounts[amounts.length - 1], outDec));
-
             outBox.value = outVal < 0.01 ? outVal.toFixed(6) : outVal.toLocaleString("en-US", { maximumFractionDigits: 4 });
-            routeLbl.innerText = `Rute Optimal: ${path.length - 1} Hop • Terima bersih setelah fee 0.80%`;
-          } catch (_) {
-            outBox.value = "0.00";
-            routeLbl.innerText = "Likuiditas pasangan belum mencukupi untuk nominal ini.";
-          }
+            routeLbl.innerText = `Rute Optimal: ${path.length - 1} Hop • Bersih setelah fee 0.80%`;
+          } catch (_) { outBox.value = "0.00"; routeLbl.innerText = "Likuiditas belum cukup."; }
         }, 350);
       };
-                window.executeBpDexSwap = async function() {
+
+      window.executeBpDexSwap = async function() {
         const fromSym = document.getElementById("bpDexFromToken").value;
         const toSym = document.getElementById("bpDexToToken").value;
         const amtStr = document.getElementById("bpDexAmountIn").value.trim();
         const st = document.getElementById("bpDexStatus");
-
-        if (fromSym === toSym) return alert("Pilih aset asal dan tujuan yang berbeda!");
-        if (!amtStr || Number(amtStr) <= 0) return alert("Masukkan jumlah yang ingin ditukar!");
-        if (currentNetKey !== "bsc") {
-          document.getElementById("networkSelect").value = "bsc";
-          await switchNetwork();
-        }
-
+        if (fromSym === toSym || !amtStr || Number(amtStr) <= 0) return alert("Lengkapi jumlah & aset yang berbeda!");
+        if (currentNetKey !== "bsc") { document.getElementById("networkSelect").value = "bsc"; await switchNetwork(); }
         st.classList.remove("hidden");
-        st.innerText = `Menyiapkan transaksi ${fromSym} → ${toSym}...`;
-
+        st.innerText = `Menukar ${fromSym} → ${toSym}...`;
         try {
           const provider = new ethers.JsonRpcProvider(NETWORKS.bsc.rpc);
           const signer = activeWallet.connect(provider);
           const router = new ethers.Contract(PCS_ROUTER, DEX_ROUTER_ABI, signer);
-          const multiHopAbi = [
-            "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
-          ];
+          const multiHopAbi = ["function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"];
           const fullRouter = new ethers.Contract(PCS_ROUTER, multiHopAbi, signer);
           const path = getSwapPath(fromSym, toSym);
           const deadline = Math.floor(Date.now() / 1000) + 1200;
-
           if (DEX_TOKENS[fromSym].isNative) {
             const totalWei = ethers.parseEther(amtStr);
             const feeWei = (totalWei * BigInt(FEE_BPS)) / 10000n;
             const swapWei = totalWei - feeWei;
             const amounts = await router.getAmountsOut(swapWei, path);
-            const minOut = (amounts[amounts.length - 1] * 90n) / 100n;
-
-            st.innerText = `Menukar ${amtStr} BNB → ${toSym} di BlackPearl DEX...`;
-            const tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens(
-              minOut, path, activeWallet.address, deadline, { value: swapWei }
-            );
+            const tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens((amounts[amounts.length - 1] * 90n) / 100n, path, activeWallet.address, deadline, { value: swapWei });
             await tx.wait();
-            if (feeWei > 0n && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== activeWallet.address.toLowerCase()) {
-              signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: feeWei }).catch(() => {});
-            }
-            st.innerHTML = `✅ <b>Swap ${fromSym} → ${toSym} Berhasil!</b><br><a href="${NETWORKS.bsc.explorer}tx/${tx.hash}" style="color:var(--accent);">Lihat Bukti Transaksi ↗</a>`;
+            if (feeWei > 0n && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== activeWallet.address.toLowerCase()) signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: feeWei }).catch(() => {});
+            st.innerHTML = `✅ <b>Swap Berhasil!</b> <a href="${NETWORKS.bsc.explorer}tx/${tx.hash}" style="color:var(--accent);">Explorer ↗</a>`;
           } else {
             const fromToken = new ethers.Contract(DEX_TOKENS[fromSym].address, ERC20_ABI, signer);
-            const dec = await fromToken.decimals();
-            const rawIn = ethers.parseUnits(amtStr, dec);
-
-            const allow = await fromToken.allowance(activeWallet.address, PCS_ROUTER);
-            if (allow < rawIn) {
-              st.innerText = `Menyetujui kontrak ${fromSym} (Approve)...`;
+            const rawIn = ethers.parseUnits(amtStr, await fromToken.decimals());
+            if ((await fromToken.allowance(activeWallet.address, PCS_ROUTER)) < rawIn) {
+              st.innerText = `Approve ${fromSym}...`;
               await (await fromToken.approve(PCS_ROUTER, ethers.MaxUint256)).wait();
             }
-
-            if (DEX_TOKENS[toSym].isNative) {
-              const amounts = await router.getAmountsOut(rawIn, path);
-              const estBnb = amounts[amounts.length - 1];
-              const minBnb = (estBnb * 90n) / 100n;
-
-              st.innerText = `Menukar ${amtStr} ${fromSym} → BNB...`;
-              const tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(
-                rawIn, minBnb, path, activeWallet.address, deadline
-              );
-              await tx.wait();
-              const feeBnb = (estBnb * BigInt(FEE_BPS)) / 10000n;
-              if (feeBnb > 0n && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== activeWallet.address.toLowerCase()) {
-                signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: feeBnb }).catch(() => {});
-              }
-              st.innerHTML = `✅ <b>Swap ${fromSym} → BNB Berhasil!</b><br><a href="${NETWORKS.bsc.explorer}tx/${tx.hash}" style="color:var(--accent);">Lihat Bukti Transaksi ↗</a>`;
-            } else {
-              const amounts = await router.getAmountsOut(rawIn, path);
-              const minOut = (amounts[amounts.length - 1] * 90n) / 100n;
-              st.innerText = `Menukar ${amtStr} ${fromSym} → ${toSym}...`;
-              const tx = await fullRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-                rawIn, minOut, path, activeWallet.address, deadline
-              );
-              await tx.wait();
-              st.innerHTML = `✅ <b>Swap ${fromSym} → ${toSym} Berhasil!</b><br><a href="${NETWORKS.bsc.explorer}tx/${tx.hash}" style="color:var(--accent);">Lihat Bukti Transaksi ↗</a>`;
-            }
+            const amounts = await router.getAmountsOut(rawIn, path);
+            const minOut = (amounts[amounts.length - 1] * 90n) / 100n;
+            const tx = DEX_TOKENS[toSym].isNative
+              ? await router.swapExactTokensForETHSupportingFeeOnTransferTokens(rawIn, minOut, path, activeWallet.address, deadline)
+              : await fullRouter.swapExactTokensForTokensSupportingFeeOnTransferTokens(rawIn, minOut, path, activeWallet.address, deadline);
+            await tx.wait();
+            st.innerHTML = `✅ <b>Swap Berhasil!</b> <a href="${NETWORKS.bsc.explorer}tx/${tx.hash}" style="color:var(--accent);">Explorer ↗</a>`;
           }
-
           document.getElementById("bpDexAmountIn").value = "";
           document.getElementById("bpDexAmountOut").value = "";
           refreshBpDexBalances();
           switchNetwork();
-        } catch (e) {
-          st.innerText = "❌ Swap Gagal: " + (e.shortMessage || e.message);
-        }
+        } catch (e) { st.innerText = "❌ Gagal: " + (e.shortMessage || e.message); }
       };
-              function injectTopWalletDexSwitcher() {
+              setTimeout(function() {
         const dash = document.getElementById("walletScreen");
         const topBar = dash ? dash.querySelector(".top-bar") : null;
         if (!dash || !topBar || document.getElementById("bpModeSwitchBar")) return;
@@ -2934,19 +2479,11 @@
         switchBar.id = "bpModeSwitchBar";
         switchBar.style.cssText = "padding:8px 16px 4px;display:flex;justify-content:center;background:var(--bg);";
         switchBar.innerHTML =
-          `<div id="bpSwipePill" style="display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:3px;width:230px;">` +
-            `<button type="button" id="modeSwitchWallet" onclick="switchWalletDexMode('wallet')" style="border:none;border-radius:99px;padding:6px 0;font-size:12px;font-weight:800;cursor:pointer;background:var(--accent);color:#000000;transition:0.2s;">Wallet</button>` +
-            `<button type="button" id="modeSwitchDex" onclick="switchWalletDexMode('dex')" style="border:none;border-radius:99px;padding:6px 0;font-size:12px;font-weight:800;cursor:pointer;background:transparent;color:var(--muted);transition:0.2s;">BlackPearl DEX</button>` +
+          `<div style="display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:3px;width:230px;">` +
+            `<button type="button" id="modeSwitchWallet" onclick="switchWalletDexMode('wallet')" style="border:none;border-radius:99px;padding:6px 0;font-size:12px;font-weight:800;cursor:pointer;background:var(--accent);color:#000000;">Wallet</button>` +
+            `<button type="button" id="modeSwitchDex" onclick="switchWalletDexMode('dex')" style="border:none;border-radius:99px;padding:6px 0;font-size:12px;font-weight:800;cursor:pointer;background:transparent;color:var(--muted);">BlackPearl DEX</button>` +
           `</div>`;
         topBar.insertAdjacentElement("afterend", switchBar);
-
-        let touchStartX = 0;
-        switchBar.addEventListener("touchstart", e => { touchStartX = e.changedTouches.screenX; }, { passive: true });
-        switchBar.addEventListener("touchend", e => {
-          const diff = e.changedTouches.screenX - touchStartX;
-          if (diff < -35) switchWalletDexMode("dex");
-          if (diff > 35) switchWalletDexMode("wallet");
-        }, { passive: true });
 
         const dexChartUrl = "https:" + "//dexscreener" + `.com/bsc/${PAPUA_CA}?embed=1&theme=dark&trades=0&info=0`;
         const dexView = document.createElement("div");
@@ -2959,65 +2496,22 @@
               `<span class="pill-btn" style="font-size:10.5px;color:var(--green);">BSC Mainnet</span>` +
             `</div>` +
             `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;">` +
-              `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">` +
-                `<span class="muted">Dari (Bayar)</span>` +
-                `<span id="bpDexFromBal" class="muted" style="color:var(--accent);cursor:pointer;" onclick="fillMaxBpDexAmount()">Saldo: 0.00</span>` +
-              `</div>` +
-              `<div style="display:flex;gap:8px;align-items:center;">` +
-                `<select id="bpDexFromToken" style="width:125px;font-weight:800;" onchange="refreshBpDexBalances();estimateBpDexOutput();">` +
-                  `<option value="BNB">BNB</option>` +
-                  `<option value="PAPUA">$PAPUA</option>` +
-                  `<option value="USDT">USDT</option>` +
-                  `<option value="IDRX">IDRX (Rp)</option>` +
-                `</select>` +
-                `<input type="number" id="bpDexAmountIn" step="any" placeholder="0.00" style="text-align:right;font-size:16px;font-weight:800;" oninput="estimateBpDexOutput()" />` +
-              `</div>` +
+              `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="muted">Dari (Bayar)</span><span id="bpDexFromBal" class="muted" style="color:var(--accent);cursor:pointer;" onclick="fillMaxBpDexAmount()">Saldo: 0.00</span></div>` +
+              `<div style="display:flex;gap:8px;"><select id="bpDexFromToken" style="width:125px;font-weight:800;" onchange="refreshBpDexBalances();estimateBpDexOutput();"><option value="BNB">BNB</option><option value="PAPUA">$PAPUA</option><option value="USDT">USDT</option><option value="IDRX">IDRX (Rp)</option></select><input type="number" id="bpDexAmountIn" step="any" placeholder="0.00" style="text-align:right;font-size:16px;font-weight:800;" oninput="estimateBpDexOutput()" /></div>` +
             `</div>` +
-            `<div style="text-align:center;margin:-4px 0;">` +
-              `<button type="button" onclick="flipBpDexTokens()" style="background:var(--surface);border:1px solid var(--line);color:var(--accent);width:34px;height:34px;border-radius:50%;font-weight:800;cursor:pointer;">⇅</button>` +
-            `</div>` +
+            `<div style="text-align:center;margin:-4px 0;"><button type="button" onclick="flipBpDexTokens()" style="background:var(--surface);border:1px solid var(--line);color:var(--accent);width:34px;height:34px;border-radius:50%;font-weight:800;cursor:pointer;">⇅</button></div>` +
             `<div style="background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:-4px;margin-bottom:10px;">` +
-              `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">` +
-                `<span class="muted">Ke (Terima Estimasi)</span>` +
-                `<span class="muted">Slippage Auto</span>` +
-              `</div>` +
-              `<div style="display:flex;gap:8px;align-items:center;">` +
-                `<select id="bpDexToToken" style="width:125px;font-weight:800;" onchange="estimateBpDexOutput();">` +
-                  `<option value="PAPUA">$PAPUA</option>` +
-                  `<option value="USDT">USDT</option>` +
-                  `<option value="IDRX">IDRX (Rp)</option>` +
-                  `<option value="BNB">BNB</option>` +
-                `</select>` +
-                `<input type="text" id="bpDexAmountOut" readonly placeholder="0.00" style="text-align:right;font-size:16px;font-weight:800;color:var(--green);" />` +
-              `</div>` +
+              `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="muted">Ke (Estimasi)</span><span class="muted">Slippage Auto</span></div>` +
+              `<div style="display:flex;gap:8px;"><select id="bpDexToToken" style="width:125px;font-weight:800;" onchange="estimateBpDexOutput();"><option value="PAPUA">$PAPUA</option><option value="USDT">USDT</option><option value="IDRX">IDRX (Rp)</option><option value="BNB">BNB</option></select><input type="text" id="bpDexAmountOut" readonly placeholder="0.00" style="text-align:right;font-size:16px;font-weight:800;color:var(--green);" /></div>` +
             `</div>` +
-            `<div id="bpDexRouteInfo" class="muted" style="margin-bottom:10px;text-align:center;">Rute: BNB → $PAPUA (Fee Ekosistem 0.80%)</div>` +
+            `<div id="bpDexRouteInfo" class="muted" style="margin-bottom:10px;text-align:center;">Rute: BNB → $PAPUA (Fee 0.80%)</div>` +
             `<button type="button" class="btn btn-green" onclick="executeBpDexSwap()">Tukar Sekarang di BlackPearl DEX</button>` +
             `<div id="bpDexStatus" class="status hidden"></div>` +
           `</div>` +
-          `<div class="sub-card" style="padding:10px;">` +
-            `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px;">` +
-              `<b style="font-size:13px;color:var(--text);">Grafik Live $PAPUA / BNB</b>` +
-              `<span class="muted" style="font-size:10.5px;">Eksklusif BlackPearl</span>` +
-            `</div>` +
-            `<div style="width:100%;height:340px;border-radius:14px;overflow:hidden;border:1px solid var(--line);">` +
-              `<iframe src="${dexChartUrl}" style="width:100%;height:100%;border:0;"></iframe>` +
-            `</div>` +
-          `</div>`;
+          `<div class="sub-card" style="padding:10px;"><div style="width:100%;height:340px;border-radius:14px;overflow:hidden;"><iframe src="${dexChartUrl}" style="width:100%;height:100%;border:0;"></iframe></div></div>`;
         dash.appendChild(dexView);
-      }
-
-      const obs = new MutationObserver(() => injectTopWalletDexSwitcher());
-      if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+      }, 1000);
     })();
   </script>
-    
 </body>
 </html>
-
-      
-      
-        
-      
-      
-          
