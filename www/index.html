@@ -159,12 +159,16 @@
         <img src="logo-blackpearl.png" style="width:185px;height:185px;object-fit:contain;border-radius:28px;margin:0 auto 14px;display:block;" />
         <p class="muted" style="font-size:14px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Multi-Chain &amp; Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.</p>
       </div>
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div id="unlockQuickBox" class="hidden"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Buka Dompet Tersimpan</button></div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+        <div id="unlockQuickBox"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Masuk ke Dompet Tersimpan 🔓</button></div>
         <button class="btn btn-primary" onclick="openAuthSheet('create')">Buat Dompet Baru</button>
         <button class="btn btn-secondary" onclick="openAuthSheet('import')">Impor 12 / 24 Kata Pemulihan</button>
       </div>
-    </div>
+      <script>
+        if (!localStorage.getItem("blackpearl_vault")) {
+          document.getElementById("unlockQuickBox").style.display = "none";
+        }
+      </script>
 
     <div id="authSheet" class="sheet-backdrop hidden" onclick="if(event.target===this)closeAuthSheet()">
       <div class="sheet-box">
@@ -595,6 +599,10 @@
     }
 
     function openAuthSheet(mode) {
+          function openAuthSheet(mode) {
+      if (mode === "unlock" && !localStorage.getItem("blackpearl_vault")) {
+        return alert("Belum ada dompet tersimpan di perangkat ini. Silakan Buat Dompet Baru atau Impor 12/24 Kata terlebih dahulu.");
+      }
       sheetMode = mode;
       document.getElementById("sheetPinInput").value = "";
       document.getElementById("sheetImportGroup").classList.toggle("hidden", mode !== "import");
