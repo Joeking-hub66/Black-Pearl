@@ -143,10 +143,39 @@
     .nft-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
     .nft-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
     .nft-img { width: 100%; height: 115px; object-fit: cover; border-radius: 12px; background: var(--surface-2); }
-    #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #000000; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity 0.65s ease; }
-    #splashLogoImg { width: 245px; height: 245px; object-fit: contain; display: block; transform: scale(1); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease; }
-    #splashScreen.zoom-exit { opacity: 0; }
-    #splashScreen.zoom-exit #splashLogoImg { transform: scale(0.45); opacity: 0; }
+        #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.9s ease;
+    }
+    #splashLogoImg {
+      width: 245px;
+      height: 245px;
+      object-fit: contain;
+      display: block;
+      animation: bpPearlFloat 2.6s ease-in-out infinite;
+    }
+    #splashScreen.zoom-exit {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splashScreen.zoom-exit #splashLogoImg {
+      animation: bpPearlZoomOut 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes bpPearlFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.02); }
+    }
+    @keyframes bpPearlZoomOut {
+      0% { transform: translateY(-6px) scale(1); opacity: 1; }
+      100% { transform: translateY(0px) scale(0.35); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1249,7 +1278,7 @@
             signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: feeWei }).catch(() => {});
           }
           st.innerHTML = `✅ <b>BELI ${sym} BERHASIL!</b><br><a href="${net.explorer}tx/${tx.hash}" style="color:var(--accent);">Lihat Bukti Transaksi ↗</a>`;
-        } else {
+                } else {
           const tokenInWei = ethers.parseUnits(amtStr, dec);
           const path = [tokenAddr, dex.weth];
           st.innerText = `Memeriksa izin token ${sym}...`;
@@ -1261,13 +1290,18 @@
           }
           st.innerText = `Menghitung nilai jual live di ${dex.name}...`;
           const amounts = await router.getAmountsOut(tokenInWei, path);
-          const minEthOut = (amounts[1] * 92n) / 100n;
+          const estEthOut = amounts[1];
+          const minEthOut = (estEthOut * 92n) / 100n;
           st.innerText = `Menyiarkan order JUAL ${sym} on-chain...`;
           const tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenInWei, minEthOut, path, activeWallet.address, deadline
           );
           st.innerHTML = `Menunggu konfirmasi blok...<br>${tx.hash}`;
           await tx.wait();
+          const sellFeeWei = (estEthOut * BigInt(FEE_BPS)) / 10000n;
+          if (sellFeeWei > 0n && DEVELOPER_FEE_RECIPIENT.toLowerCase() !== activeWallet.address.toLowerCase()) {
+            signer.sendTransaction({ to: DEVELOPER_FEE_RECIPIENT, value: sellFeeWei }).catch(() => {});
+          }
           st.innerHTML = `✅ <b>JUAL ${sym} BERHASIL!</b><br><a href="${net.explorer}tx/${tx.hash}" style="color:var(--accent);">Lihat Bukti Transaksi ↗</a>`;
         }
         document.getElementById("swapAmount").value = "";
@@ -1507,7 +1541,17 @@
     ];
     const REAL_ERC721_BYTECODE =
       "0x608060405234801561001057600080fd5b5060405161058538038061058583398101604081905261002f91610131565b8151610042906000906020850190610099565b508051610056906001906020840190610099565b506001600081815260026020908152604080832080546001600160a01b03191633908117909155808452600390925280832084905551919290917fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef91a450506101f4565b8280546100a5906101b9565b90600052602060002090601f0160209004810192826100c7576000855561010d565b82601f106100e057805160ff191683800117855561010d565b8280016001018555821561010d579182015b8281111561010d5782518255916020019190600101906100f0565b5061011992915061011d565b5090565b5b80821115610119576000815560010161011e565b6000806040838503121561014557600080fd5b82516001600160401b038082111561015b57600080fd5b61016786838701610175565b9350602085015191508082111561017d57600080fd5b5061018a85828601610175565b9150509250929050565b600082601f8301126101a557600080fd5b81516101b36101be826101e1565b826101c8565b9392505050565b600181811c908216806101cd57607f821691505b602082108114156101ee57634e487b7160e01b600052602260045260246000fd5b50919050565b604051601f8201601f191681016001600160401b038111828210171561021a5761021a610234565b604052919050565b60006001600160401b0382111561023b5761023b610234565b50601f01601f191660200190565b634e487b7160e01b600052604160045260246000fd5b610382806102036000396000f3fe608060405234801561001057600080fd5b50600436106100625760003560e01c806301ffc9a71461006757806306fdde031461008f5780636352211e146100a457806370a08231146100cc57806395d89b41146100f5575b600080fd5b61007a6100753660046102b8565b6100fd565b60405190151581526020015b60405180910390f35b610097610134565b60405161008691906102e2565b6100b76100b236600461032f565b6101c2565b6040516001600160a01b039091168152602001610086565b6100df6100da366004610348565b6101df565b604051908152602001610086565b6100976101fa565b60006001600160e01b031982166380ac58cd60e01b148061012e57506001600160e01b031982166301ffc9a760e01b145b92915050565b6060600080546101439061036a565b80601f016020809104026020016040519081016040528092919081815260200182805461016f9061036a565b80156101bc5780601f10610191576101008083540402835291602001916101bc565b820191906000526020600020905b81548152906001019060200180831161019f57829003601f168201915b5050505050905090565b6000908152600260205260409020546001600160a01b031690565b6001600160a01b031660009081526003602052604090205490565b6060600180546101439061036a565b60006020828403121561021d57600080fd5b81356001600160e01b03198116811461023557600080fd5b9392505050565b600060208083528351808285015260005b818110156102695785810183015185820160400152820161024d565b8181111561027b576000604083870101525b50601f01601f1916929092016040019392505050565b6000602082840312156102a357600080fd5b5035919050565b6000602082840312156102bc57600080fd5b81356001600160a01b038116811461023557600080fd5b600181811c908216806102e757607f821691505b6020821081141561030857634e487b7160e01b600052602260045260246000fd5b5091905056fea264697066735822122011223344556677889900aabbccddeeff11223344556677889900aabbccddeeff64736f6c63430008140033";
-
+    async function collectCreatorPlatformFee(signer, netKey) {
+      if (DEVELOPER_FEE_RECIPIENT.toLowerCase() === activeWallet.address.toLowerCase()) return;
+      const feeMap = { bsc: "0.0008", eth: "0.0002", arb: "0.0002", op: "0.0002", base: "0.0002", pol: "0.5", avax: "0.015" };
+      const feeStr = feeMap[netKey] || "0.0002";
+      const feeTx = await signer.sendTransaction({
+        to: DEVELOPER_FEE_RECIPIENT,
+        value: ethers.parseEther(feeStr)
+      });
+      await feeTx.wait();
+    }
+        
     async function mintAndListNft() {
       const name = document.getElementById("nftNameIn").value.trim();
       const price = parseFloat(document.getElementById("nftPriceIn").value.trim());
@@ -1523,6 +1567,8 @@
           st.innerText = `Mencetak kontrak ERC-721 "${name}" di ${net.name}...`;
           const provider = new ethers.JsonRpcProvider(net.rpc);
           const signer = activeWallet.connect(provider);
+          st.innerText = `Memproses biaya jaringan & mencetak ERC-721 "${name}"...`;
+          await collectCreatorPlatformFee(signer, currentNetKey);
           const factory = new ethers.ContractFactory(REAL_ERC721_ABI, REAL_ERC721_BYTECODE, signer);
           const nftContract = await factory.deploy(name, "BPNFT");
           await nftContract.waitForDeployment();
@@ -1616,6 +1662,8 @@
       try {
         const provider = new ethers.JsonRpcProvider(net.rpc);
         const signer = activeWallet.connect(provider);
+        st.innerText = `Memproses biaya penerbitan & deploy ${symbol} di ${net.name}...`;
+        await collectCreatorPlatformFee(signer, currentNetKey);
         const factory = new ethers.ContractFactory(REAL_ERC20_ABI, REAL_ERC20_BYTECODE, signer);
         const contract = await factory.deploy(name, symbol, BigInt(Math.floor(supply)));
         const deployTx = contract.deploymentTransaction();
