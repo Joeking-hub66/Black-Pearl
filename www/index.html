@@ -215,10 +215,13 @@
         <img src="../logo-blackpearl.png" style="width:84vw;max-width:340px;height:auto;object-fit:contain;border-radius:24px;margin:0 auto 10px;display:block;" />
         <p class="muted" style="font-size:13.5px;line-height:1.55;max-width:310px;margin:0 auto;">Dompet Multi-Chain &amp; Terminal Trading Web3 terpadu untuk seluruh aset kripto dunia.</p>
       </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
         <div id="unlockQuickBox"><button class="btn btn-green" onclick="openAuthSheet('unlock')">Masuk ke Wallet Tersimpan</button></div>
         <button class="btn btn-primary" onclick="openAuthSheet('create')">Buat Dompet Baru</button>
         <button class="btn btn-secondary" onclick="openAuthSheet('import')">Impor 12 / 24 Kata Pemulihan</button>
+        <button type="button" id="btnInstallBpApp" class="btn btn-green" onclick="installBlackPearlApp()" style="margin-top:2px;display:flex;align-items:center;justify-content:center;gap:6px;">
+          ⬇️ Install BlackPearl App (Android / Web)
+        </button>
       </div>
       <script>
         if (!localStorage.getItem("blackpearl_vault")) {
@@ -2555,5 +2558,31 @@
       }, 1000);
     })();
   </script>
+    <script>
+  // Ganti link APK di bawah ini jika nama file rilis APK BlackPearl di GitHub berbeda
+  const BLACKPEARL_APK_URL = "https://github.com";
+  let _bpDeferredPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    _bpDeferredPrompt = e;
+  });
+
+  async function installBlackPearlApp() {
+    if (_bpDeferredPrompt) {
+      _bpDeferredPrompt.prompt();
+      const choice = await _bpDeferredPrompt.userChoice;
+      _bpDeferredPrompt = null;
+      return;
+    }
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    if (isAndroid && confirm("Unduh installer APK BlackPearl Wallet sekarang?\n\n(Tekan 'Batal' jika ingin memasang versi Web App langsung ke Layar Utama)")) {
+      window.location.href = BLACKPEARL_APK_URL;
+    } else {
+      alert("Cara Pasang Cepat ke Layar Utama HP:\n\n1. Ketuk ikon titik tiga (⋮) atau Bagikan di pojok browser.\n2. Pilih 'Tambahkan ke Layar Utama' (Add to Home Screen) atau 'Instal Aplikasi'.");
+    }
+  }
+    </script>
+    
 </body>
 </html>
