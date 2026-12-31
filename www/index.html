@@ -2643,6 +2643,28 @@
   setInterval(fetchLockedFromPapuaChain, 2000);
 })();
 </script>
+    <script>
+(function connectLokerToBlackPearl() {
+  const lokerUrlBase = "https:" + "//papuachain" + ".my.id/loker/";
+  if (typeof POPULAR_DAPPS !== "undefined" && Array.isArray(POPULAR_DAPPS)) {
+    POPULAR_DAPPS.unshift({
+      name: "PAPUA LOKER — Portal Karir & $PAPUA",
+      desc: "Cari lowongan kerja terdekat seluruh Indonesia & klaim $PAPUA",
+      url: lokerUrlBase
+    });
+  }
+  const origOpenExt = window.openExternalSafe;
+  window.openExternalSafe = function(url) {
+    let clean = String(url || "").trim();
+    if (clean.includes("/loker") && typeof getActiveAddress === "function") {
+      const addr = getActiveAddress();
+      if (addr) clean += (clean.includes("?") ? "&" : "?") + "wallet=" + encodeURIComponent(addr);
+    }
+    if (typeof origOpenExt === "function") return origOpenExt(clean);
+    window.open(clean, "_blank", "noopener,noreferrer");
+  };
+})();
+    </script>
     
 </body>
 </html>
