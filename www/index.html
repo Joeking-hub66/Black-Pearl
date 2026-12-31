@@ -2342,31 +2342,27 @@
       }
 
       window.switchWalletDexMode = function(mode) {
+            window.switchWalletDexMode = function(mode) {
+        if (mode === "dex") {
+          alert("🔒 BlackPearl DEX sedang dalam tahap penguncian & pemeliharaan likuiditas. Segera dibuka!");
+          return;
+        }
         const wBtn = document.getElementById("modeSwitchWallet");
         const dBtn = document.getElementById("modeSwitchDex");
         const dexView = document.getElementById("view-bp-dex");
         const bNav = document.querySelector(".bottom-nav");
         if (wBtn && dBtn) {
-          wBtn.style.background = mode === "wallet" ? "var(--accent)" : "transparent";
-          wBtn.style.color = mode === "wallet" ? "#000000" : "var(--muted)";
-          dBtn.style.background = mode === "dex" ? "var(--accent)" : "transparent";
-          dBtn.style.color = mode === "dex" ? "#000000" : "var(--muted)";
+          wBtn.style.background = "var(--accent)";
+          wBtn.style.color = "#000000";
+          dBtn.style.background = "transparent";
+          dBtn.style.color = "var(--muted)";
         }
-        if (mode === "dex") {
-          ["wallet", "receive", "send", "trade", "browser", "studio", "settings"].forEach(v => {
-            const el = document.getElementById("view-" + v);
-            if (el) el.classList.add("hidden");
-          });
-          if (dexView) dexView.classList.remove("hidden");
-          if (bNav) bNav.style.display = "none";
-          refreshBpDexBalances();
-        } else {
-          if (dexView) dexView.classList.add("hidden");
-          if (bNav) bNav.style.display = "flex";
-          switchNav("wallet");
-        }
+        if (dexView) dexView.classList.add("hidden");
+        if (bNav) bNav.style.display = "flex";
+        switchNav("wallet");
         window.scrollTo(0, 0);
       };
+
               window.flipBpDexTokens = function() {
         const f = document.getElementById("bpDexFromToken"), t = document.getElementById("bpDexToToken");
         const tmp = f.value; f.value = t.value; t.value = tmp;
