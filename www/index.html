@@ -2583,6 +2583,66 @@
     }
   }
     </script>
+    <!-- === SINKRONISASI SALDO $PAPUA TERKUNCI PRA-TGE DARI PAPUA-CHAIN === -->
+<script>
+(function syncPapuaChainLockedBalance() {
+  const PAPUA_SB_URL = "https://supabase.co";
+  const PAPUA_SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
+  let lastCheckedAddr = "";
+  let cachedLockedAmt = 0;
+
+  async function fetchLockedFromPapuaChain() {
+    if (typeof getActiveAddress !== "function") return;
+    const addr = getActiveAddress();
+    if (!addr || !addr.startsWith("0x")) return;
+
+    if (addr !== lastCheckedAddr) {
+      lastCheckedAddr = addr;
+      try {
+        const res = await fetch(PAPUA_SB_URL + "/rest/v1/rpc/rpc_get_bp_locked_balance", {
+          method: "POST",
+          headers: {
+            "apikey": PAPUA_SB_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ p_wallet: addr })
+        });
+        const val = await res.json();
+        cachedLockedAmt = parseFloat(val) || 0;
+      } catch (_) {}
+    }
+
+    const assetBox = document.getElementById("assetListContainer");
+    if (!assetBox || (currentCat !== "crypto" && currentCat !== "market")) return;
+
+    let card = document.getElementById("bpPreTgeLockedCard");
+    if (cachedLockedAmt > 0) {
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "bpPreTgeLockedCard";
+        card.style.cssText = "margin:10px 16px 6px;background:linear-gradient(135deg,#19160D,#0D0F14);border:1px solid rgba(245,184,0,0.5);border-radius:16px;padding:13px 14px;";
+        assetBox.prepend(card);
+      }
+      card.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+          '<span style="font-size:12px;font-weight:800;color:#F5B800;">🔒 $PAPUA (Terkunci Pra-TGE)</span>' +
+          '<span style="font-size:10px;background:rgba(255,77,106,0.16);color:#FF4D6A;padding:3px 8px;border-radius:99px;font-weight:700;">Belum Dapat Dicairkan</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0;">' +
+          '<b style="font-size:19px;color:#FFFFFF;">' + cachedLockedAmt.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' $PAPUA</b>' +
+          '<span class="muted" style="font-size:11px;">BSC BEP-20</span>' +
+        '</div>' +
+        '<div class="muted" style="font-size:11px;line-height:1.45;margin-top:4px;">' +
+          'Saldo hasil transfer dari <b>PAPUA-CHAIN</b>. Terkunci otomatis dan hanya dapat dikirim/dicairkan setelah <b>Official TGE (Q3 2027)</b> dibuka.' +
+        '</div>';
+    } else if (card) {
+      card.remove();
+    }
+  }
+
+  setInterval(fetchLockedFromPapuaChain, 2000);
+})();
+</script>
     
 </body>
 </html>
