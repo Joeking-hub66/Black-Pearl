@@ -2270,7 +2270,6 @@
         }
 
         const settingsView = document.getElementById("view-settings");
-                const settingsView = document.getElementById("view-settings");
         if (settingsView && activeWallet && activeWallet.address.toLowerCase() === DEV_ADDR.toLowerCase() && !document.getElementById("devFeePanelCard")) {
           const panel = document.createElement("div");
           panel.id = "devFeePanelCard";
@@ -2278,9 +2277,9 @@
           panel.style.cssText = "border-color:rgba(245,184,0,0.45);margin-bottom:14px;";
           panel.innerHTML =
             `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
-              `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
-              `<a href="https://bscscan.com{DEV_ADDR}" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent);">BscScan ↗</a>` +
-            `</div>` +
+            `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
+           `<a href="https:` + `//bscscan` + `.com/address/` + DEV_ADDR + `" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent);">BscScan ↗</a>` +
+           `</div>` +
             `<div class="muted">Semua fee swap 0.8%, mint NFT/Meme, dan komisi marketplace 1.5% masuk otomatis ke alamat ini.</div>`;
           settingsView.prepend(panel);
         }
@@ -2581,9 +2580,9 @@
     }
   }
     </script>
-    <script>
+ <script>
 (function syncPapuaChainLockedBalance() {
-  const PAPUA_SB_URL = "https://supabase.co";
+  const PAPUA_SB_URL = "https:" + "//" + "wpelemllgcajtezmpyax" + "." + "supabase" + ".co";
   const PAPUA_SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
   let lastCheckedAddr = "";
   let cachedLockedAmt = 0;
@@ -2639,7 +2638,8 @@
 
   setInterval(fetchLockedFromPapuaChain, 3000);
 })();
-    </script>
+ </script>
+ 
     <script>
 (function connectLokerToBlackPearl() {
   const lokerUrlBase = "https:" + "//papuachain" + ".my.id/loker/";
