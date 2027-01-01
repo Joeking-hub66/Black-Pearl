@@ -2674,6 +2674,81 @@
   }
 })();
     </script>
-    
+    <!-- === KUNCI BLACKPEARL DEX (KHUSUS ADMIN / DEVELOPER SAJA) === -->
+<script>
+(function lockBlackPearlDexForNonAdmin() {
+  const ADMIN_WALLET_ADDR = "0x47d5dd20b255ba53cef455abefd11120f441c806";
+
+  function isAdminWalletActive() {
+    if (typeof getActiveAddress !== "function") return false;
+    const cur = String(getActiveAddress() || "").toLowerCase();
+    return cur === ADMIN_WALLET_ADDR.toLowerCase();
+  }
+
+  function applyDexLockUi() {
+    const dBtn = document.getElementById("modeSwitchDex");
+    const dexView = document.getElementById("view-bp-dex");
+    const isAdmin = isAdminWalletActive();
+
+    if (dBtn) {
+      if (isAdmin) {
+        dBtn.innerHTML = "BlackPearl DEX 👑";
+        dBtn.style.opacity = "1";
+      } else {
+        dBtn.innerHTML = "🔒 DEX (Terkunci)";
+        dBtn.style.opacity = "0.55";
+      }
+    }
+
+    if (!isAdmin && dexView && !dexView.classList.contains("hidden")) {
+      dexView.classList.add("hidden");
+      if (typeof switchNav === "function") switchNav("wallet");
+    }
+  }
+
+  window.switchWalletDexMode = function(mode) {
+    const wBtn = document.getElementById("modeSwitchWallet");
+    const dBtn = document.getElementById("modeSwitchDex");
+    const dexView = document.getElementById("view-bp-dex");
+    const bNav = document.querySelector(".bottom-nav");
+
+    if (mode === "dex") {
+      if (!isAdminWalletActive()) {
+        alert("🔒 BlackPearl DEX sedang dikunci sementara hingga jadwal Official TGE (Q3 2027) dibuka.");
+        return;
+      }
+      if (wBtn && dBtn) {
+        dBtn.style.background = "var(--accent)";
+        dBtn.style.color = "#000000";
+        wBtn.style.background = "transparent";
+        wBtn.style.color = "var(--muted)";
+      }
+      ["wallet", "receive", "send", "trade", "browser", "studio", "settings"].forEach(function(v) {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.add("hidden");
+      });
+      if (dexView) dexView.classList.remove("hidden");
+      if (bNav) bNav.style.display = "none";
+      if (typeof refreshBpDexBalances === "function") refreshBpDexBalances();
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    if (wBtn && dBtn) {
+      wBtn.style.background = "var(--accent)";
+      wBtn.style.color = "#000000";
+      dBtn.style.background = "transparent";
+      dBtn.style.color = "var(--muted)";
+    }
+    if (dexView) dexView.classList.add("hidden");
+    if (bNav) bNav.style.display = "flex";
+    if (typeof switchNav === "function") switchNav("wallet");
+    window.scrollTo(0, 0);
+  };
+
+  setInterval(applyDexLockUi, 1000);
+})();
+</script>
+ 
 </body>
 </html>
