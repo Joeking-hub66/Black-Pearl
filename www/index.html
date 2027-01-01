@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <script>
-    window.onerror = function(msg, url, line) {
-      alert("Info Script (Baris " + line + "): " + msg);
-    };
+ <script>
     window.openAuthSheet = function(mode) {
       if (mode === "unlock" && !localStorage.getItem("blackpearl_vault")) {
         return alert("Belum ada dompet tersimpan di perangkat ini.");
@@ -2273,6 +2270,7 @@
         }
 
         const settingsView = document.getElementById("view-settings");
+                const settingsView = document.getElementById("view-settings");
         if (settingsView && activeWallet && activeWallet.address.toLowerCase() === DEV_ADDR.toLowerCase() && !document.getElementById("devFeePanelCard")) {
           const panel = document.createElement("div");
           panel.id = "devFeePanelCard";
@@ -2281,7 +2279,7 @@
           panel.innerHTML =
             `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
               `<b style="font-size:14px;color:var(--accent);">👑 Laporan Fee Developer</b>` +
-              `<a href="https://bscscan.com{DEV_ADDR}" style="font-size:11px;color:var(--accent);">BscScan ↗</a>` +
+              `<a href="https://bscscan.com{DEV_ADDR}" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent);">BscScan ↗</a>` +
             `</div>` +
             `<div class="muted">Semua fee swap 0.8%, mint NFT/Meme, dan komisi marketplace 1.5% masuk otomatis ke alamat ini.</div>`;
           settingsView.prepend(panel);
@@ -2344,8 +2342,7 @@
         return [f, WBNB_BSC, t];
       }
 
-      window.switchWalletDexMode = function(mode) {
-            window.switchWalletDexMode = function(mode) {
+        window.switchWalletDexMode = function(mode) {
         if (mode === "dex") {
           alert("🔒 BlackPearl DEX sedang dalam tahap penguncian & pemeliharaan likuiditas. Segera dibuka!");
           return;
@@ -2365,6 +2362,7 @@
         switchNav("wallet");
         window.scrollTo(0, 0);
       };
+
 
               window.flipBpDexTokens = function() {
         const f = document.getElementById("bpDexFromToken"), t = document.getElementById("bpDexToToken");
@@ -2583,8 +2581,7 @@
     }
   }
     </script>
-    <!-- === SINKRONISASI SALDO $PAPUA TERKUNCI PRA-TGE DARI PAPUA-CHAIN === -->
-<script>
+    <script>
 (function syncPapuaChainLockedBalance() {
   const PAPUA_SB_URL = "https://supabase.co";
   const PAPUA_SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -2640,9 +2637,9 @@
     }
   }
 
-  setInterval(fetchLockedFromPapuaChain, 2000);
+  setInterval(fetchLockedFromPapuaChain, 3000);
 })();
-</script>
+    </script>
     <script>
 (function connectLokerToBlackPearl() {
   const lokerUrlBase = "https:" + "//papuachain" + ".my.id/loker/";
